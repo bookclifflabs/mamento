@@ -1456,12 +1456,14 @@ document.addEventListener("click",function(e){
  if(t.id==="rcl"){RCP.view="list";RCP.ed=null;render();return}
  if(t.id==="rcdone"){RCP.view=null;RCP.ed=null;render();return}
  if(t.id==="rcread"){var tx=(document.getElementById("rctx").value||"").trim();RCP.txt=tx;if(!tx)return;rcGo(rcFromText(tx),SMP?"":"Matching each ingredient in a food database");return}
- if(t.dataset&&t.dataset.rcs!==undefined){var r=(S.recipes||[])[+t.dataset.rcs];if(!r)return;RCP.st="rev";RCP.name=r.name;RCP.made=r.made;RCP.assumed=false;RCP.ing=JSON.parse(JSON.stringify(r.ing));RCP.eaten=1;RCP.ed=null;RCP.sv=true;RCP.msg="";render();return}
+ if(t.dataset&&t.dataset.rcs!==undefined){var r=(S.recipes||[])[+t.dataset.rcs];if(!r)return;if(!r.id)r.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);RCP.rid=r.id;RCP.st="rev";RCP.name=r.name;RCP.made=r.made;RCP.assumed=false;RCP.ing=JSON.parse(JSON.stringify(r.ing));RCP.eaten=1;RCP.ed=null;RCP.sv=true;RCP.msg="";render();return}
  if(t.dataset&&t.dataset.rci!==undefined){var i=+t.dataset.rci;RCP.ed=RCP.ed===i?null:i;render();return}
  if(t.dataset&&t.dataset.rcrm!==undefined){RCP.ing.splice(+t.dataset.rcrm,1);RCP.ed=null;render();return}
  if(t.id==="rcadd"){var per=rcSum(RCP),ea=+RCP.eaten>0?+RCP.eaten:1,nm=(RCP.name||"Recipe").trim()||"Recipe";if(!RCP.ing.length)return;
-  var ne={meal:RCP.meal,name:nm,sw:0,pt:ea,u:"s",cal:per.cal,p:per.p,c:per.c,f:per.f,fi:per.fi};(day().food=day().food||[]).push(ne);OPENS["m_"+ne.meal]=true;rememberFood(ne,false);
-  if(RCP.sv){S.recipes=(S.recipes||[]).filter(function(x){return x.name.toLowerCase()!==nm.toLowerCase()});S.recipes.unshift({name:nm,made:RCP.made,ing:RCP.ing});S.recipes=S.recipes.slice(0,50)}
+  S.recipes=S.recipes||[];var ex=S.recipes.filter(function(x){return RCP.rid?x.id===RCP.rid:x.name.toLowerCase()===nm.toLowerCase()})[0];
+  if(ex){S.recipes.splice(S.recipes.indexOf(ex),1)}else ex={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
+  ex.name=nm;ex.made=RCP.made;ex.ing=RCP.ing;S.recipes.unshift(ex);S.recipes=S.recipes.slice(0,50);
+  var ne={meal:RCP.meal,name:nm,sw:0,pt:ea,u:"s",cal:per.cal,p:per.p,c:per.c,f:per.f,fi:per.fi,rid:ex.id};(day().food=day().food||[]).push(ne);OPENS["m_"+ne.meal]=true;rememberFood(ne,false);
   RCP=null;VT="Added "+nm;save();render();setTimeout(function(){VT="";var el=document.getElementById("vtoast");if(el)el.remove()},2600);return}
 },true);
 document.addEventListener("change",function(e){
@@ -2168,7 +2170,10 @@ document.addEventListener("click",function(e){
   var mk=$("#nrs")?+$("#nrs").value:0,pinF=!!($("#npin")&&$("#npin").checked)||mk>1;if(mk>1){var rd=function(v){return Math.round(v/mk*10)/10};c=rd(c);p=rd(p);ca=rd(ca);f=rd(f);fi=rd(fi);sw=rd(sw)}
   if(editQ!==null){if(!nn)return;S.favs[editQ]={name:nn,sw:sw,cal:c,p:p,c:ca,f:f};editQ=null;editR=null;save();render();return}
   var r=day(),av=+$("#npt").value>0?+$("#npt").value:1,au=$("#nu")?$("#nu").value:"s";if((au==="g"||au==="ml")&&!(sw>0)){au="s";av=1}var pt2=(au==="g"||au==="ml")?av/sw:av,ne={meal:$("#nm").value,name:nn,sw:sw,pt:pt2,u:au,cal:c,p:p,c:ca,f:f,fi:fi};if(MEALPH)ne.ph=MEALPH;else if(editI!==null&&r.food&&r.food[editI]&&r.food[editI].ph)ne.ph=r.food[editI].ph;MEALPH=null;S.unit=au;
-  if(editI!==null&&r.food&&r.food[editI]){r.food[editI]=ne;editI=null}else{(r.food=r.food||[]).push(ne)}
+  if(editI!==null&&r.food&&r.food[editI]){var old=r.food[editI],ok=(old.name||"").trim().toLowerCase(),nk=ne.name.trim().toLowerCase();
+   if(old.rid){ne.rid=old.rid;var rc=(S.recipes||[]).filter(function(x){return x.id===old.rid})[0];if(rc)rc.name=ne.name}
+   if(ok!==nk){recentFoods();var pv=S.recent[ok];if(pv){pinF=pinF||!!pv.pin;delete S.recent[ok]}}
+   r.food[editI]=ne;editI=null}else{(r.food=r.food||[]).push(ne)}
   OPENS["m_"+ne.meal]=true;rememberFood(ne,pinF);editR=null;ADDM=null;ADDMEAL=null;save();render();return}
  if(t.id==="pcgo"){doSubmit();return}
  if(t.dataset&&t.dataset.ckno){CKP=null;render();return}
