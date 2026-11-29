@@ -1243,6 +1243,8 @@ var VDEN=[[/flour/,125],[/powdered|icing/,120],[/sugar/,200],[/butter|margarine/
 var VUNIT={g:1,gram:1,grams:1,kg:1000,oz:28.35,ounce:28.35,ounces:28.35,lb:453.6,lbs:453.6,pound:453.6,pounds:453.6,ml:1,l:1000,liter:1000,liters:1000,cup:1,cups:1,tbsp:1/16,tablespoon:1/16,tablespoons:1/16,tsp:1/48,teaspoon:1/48,teaspoons:1/48};
 function rcNorm(t){var F={"½":".5","¼":".25","¾":".75","⅓":".33","⅔":".67","⅛":".125"};return t.replace(/(\d+)\s+(\d+)\/(\d+)/g,function(_,a,b,c){return String(+a+b/c)}).replace(/(\d+)\s*([½¼¾⅓⅔⅛])/g,function(_,n,f){return String(+n+parseFloat(F[f]))}).replace(/([½¼¾⅓⅔⅛])/g,function(f){return F[f]})}
 function rcSum(r){var T={cal:0,p:0,c:0,f:0,fi:0},m=Math.max(1,+r.made||1),o={};r.ing.forEach(function(x){for(var k in T)T[k]+=+x[k]||0});for(var k in T)o[k]=Math.round(T[k]/m*10)/10;o.cal=Math.round(T.cal/m);return o}
+function rcSync(rec,oldName,nameOnly){var per=rcSum(rec);Object.keys(S.days||{}).forEach(function(k){(S.days[k].food||[]).forEach(function(f){if(f.rid===rec.id){f.name=rec.name;if(!nameOnly){f.cal=per.cal;f.p=per.p;f.c=per.c;f.f=per.f;f.fi=per.fi}}})});
+ if(oldName&&oldName.toLowerCase()!==rec.name.toLowerCase()){recentFoods();delete S.recent[oldName.toLowerCase()]}}
 function rcTot(r){var T={cal:0,p:0,c:0,f:0,fi:0};r.ing.forEach(function(x){for(var k in T)T[k]+=+x[k]||0});for(var k in T)T[k]=Math.round(T[k]*10)/10;T.cal=Math.round(T.cal);return T}
 function rcAmt(str){var m=String(str||"").trim().match(/^(\d+\/\d+|\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|half)\s*(cups?|tbsp|tablespoons?|tsp|teaspoons?|kg|grams?|g|oz|ounces?|lbs?|pounds?|ml|liters?|l)?\b/i);return m?{q:vNum(m[1])||1,u:(m[2]||"").toLowerCase()}:null}
 function rcRecalc(x){var a=rcAmt(x.amt);if(!a)return;var r=ingFind(x.name);
@@ -1461,8 +1463,8 @@ document.addEventListener("click",function(e){
  if(t.dataset&&t.dataset.rcrm!==undefined){RCP.ing.splice(+t.dataset.rcrm,1);RCP.ed=null;render();return}
  if(t.id==="rcadd"){var per=rcSum(RCP),ea=+RCP.eaten>0?+RCP.eaten:1,nm=(RCP.name||"Recipe").trim()||"Recipe";if(!RCP.ing.length)return;
   S.recipes=S.recipes||[];var ex=S.recipes.filter(function(x){return RCP.rid?x.id===RCP.rid:x.name.toLowerCase()===nm.toLowerCase()})[0];
-  if(ex){S.recipes.splice(S.recipes.indexOf(ex),1)}else ex={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
-  ex.name=nm;ex.made=RCP.made;ex.ing=RCP.ing;S.recipes.unshift(ex);S.recipes=S.recipes.slice(0,50);
+  var oldNm=null;if(ex){oldNm=ex.name;S.recipes.splice(S.recipes.indexOf(ex),1)}else ex={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
+  ex.name=nm;ex.made=RCP.made;ex.ing=RCP.ing;S.recipes.unshift(ex);S.recipes=S.recipes.slice(0,50);if(oldNm!==null)rcSync(ex,oldNm);
   var ne={meal:RCP.meal,name:nm,sw:0,pt:ea,u:"s",cal:per.cal,p:per.p,c:per.c,f:per.f,fi:per.fi,rid:ex.id};(day().food=day().food||[]).push(ne);OPENS["m_"+ne.meal]=true;rememberFood(ne,false);
   RCP=null;VT="Added "+nm;save();render();setTimeout(function(){VT="";var el=document.getElementById("vtoast");if(el)el.remove()},2600);return}
 },true);
@@ -2171,7 +2173,7 @@ document.addEventListener("click",function(e){
   if(editQ!==null){if(!nn)return;S.favs[editQ]={name:nn,sw:sw,cal:c,p:p,c:ca,f:f};editQ=null;editR=null;save();render();return}
   var r=day(),av=+$("#npt").value>0?+$("#npt").value:1,au=$("#nu")?$("#nu").value:"s";if((au==="g"||au==="ml")&&!(sw>0)){au="s";av=1}var pt2=(au==="g"||au==="ml")?av/sw:av,ne={meal:$("#nm").value,name:nn,sw:sw,pt:pt2,u:au,cal:c,p:p,c:ca,f:f,fi:fi};if(MEALPH)ne.ph=MEALPH;else if(editI!==null&&r.food&&r.food[editI]&&r.food[editI].ph)ne.ph=r.food[editI].ph;MEALPH=null;S.unit=au;
   if(editI!==null&&r.food&&r.food[editI]){var old=r.food[editI],ok=(old.name||"").trim().toLowerCase(),nk=ne.name.trim().toLowerCase();
-   if(old.rid){ne.rid=old.rid;var rc=(S.recipes||[]).filter(function(x){return x.id===old.rid})[0];if(rc)rc.name=ne.name}
+   if(old.rid){ne.rid=old.rid;var rc=(S.recipes||[]).filter(function(x){return x.id===old.rid})[0];if(rc){var on=rc.name;rc.name=ne.name;rcSync(rc,on,true)}}
    if(ok!==nk){recentFoods();var pv=S.recent[ok];if(pv){pinF=pinF||!!pv.pin;delete S.recent[ok]}}
    r.food[editI]=ne;editI=null}else{(r.food=r.food||[]).push(ne)}
   OPENS["m_"+ne.meal]=true;rememberFood(ne,pinF);editR=null;ADDM=null;ADDMEAL=null;save();render();return}
