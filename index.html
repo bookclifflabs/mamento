@@ -1156,6 +1156,18 @@ function runBar(file,code){var m=$("#scanmsg");if(!m)return;
  createImageBitmap(file).then(function(bm){return new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]}).detect(bm)}).then(function(r){if(r&&r[0]&&r[0].rawValue)look(r[0].rawValue);else m.textContent="Could not find a barcode. Try a closer, sharper photo, or type the number."}).catch(function(){m.textContent="Could not read that photo. Try again, or type the barcode number."})}
 function scanErr(c){return c==="not_granted"?"Label reading was not allowed. You can still type the numbers.":c==="rate_limited"?"Too many scans right now. Try again in a bit.":c==="image_rejected"?"That photo could not be used. Try another one.":"Could not read that label. Try a clearer, closer photo, or type the numbers."}
 function prepImg(f){return new Promise(function(res){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){try{var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){URL.revokeObjectURL(u);res(b||f)},"image/jpeg",.88)}catch(e){URL.revokeObjectURL(u);res(f)}};im.onerror=function(){URL.revokeObjectURL(u);res(f)};im.src=u})}
+var OCRW=null;
+function ocrLoad(){return new Promise(function(res,rej){if(window.Tesseract)return res();var sc=document.createElement("script");sc.src="vendor/tesseract.min.js";sc.onload=res;sc.onerror=function(){rej(new Error("load"))};document.head.appendChild(sc)})}
+function ocrWorker(){if(OCRW)return OCRW;OCRW=ocrLoad().then(function(){return Tesseract.createWorker("eng",1,{workerPath:"vendor/worker.min.js",corePath:"vendor/",langPath:"vendor/",gzip:false,cacheMethod:"none"})});OCRW.catch(function(){OCRW=null});return OCRW}
+function ocrParse(t){function g(re){var m=t.match(re);return m?parseFloat(m[1].replace(",",".")):null}
+ var nm="(\\d{1,4}(?:[.,]\\d)?)\\s*g";
+ return {nc:g(/calories\D{0,12}(\d{2,4})/i),np:g(new RegExp("protein\\D{0,6}"+nm,"i")),nca:g(new RegExp("carbohydrates?\\D{0,6}"+nm,"i")),nf:g(new RegExp("total\\s*fat\\D{0,6}"+nm,"i")),nfi:g(new RegExp("fiber\\D{0,6}"+nm,"i")),nsw:g(/\(\s*(\d{1,4})\s*g\s*\)/i)}}
+function runOcr(file){var m=$("#scanmsg");if(!file||scanBusy)return;scanBusy=true;m.textContent="Reading label…";
+ smallImg(file,1600,.92).then(function(img){return ocrWorker().then(function(w){return w.recognize(img)})}).then(function(r){
+  scanBusy=false;var v=ocrParse(r.data.text||""),got=fillNums(v,""),ed=document.getElementById("ednum");if(ed&&got)ed.open=false;updMacro();
+  var mm=$("#scanmsg");if(mm)mm.textContent=got?("Filled "+got+" of 6 numbers. Check them against the label, then set how much you ate."):"I could not find numbers on that photo. Try a closer, sharper shot of the panel.";
+  var b=document.querySelector('label.pbtn input#scan');if(b)b.value="";var b2=document.querySelector('label.pbtn input#scanf');if(b2)b2.value=""
+ }).catch(function(){scanBusy=false;var mm=$("#scanmsg");if(mm)mm.textContent="Could not read that photo. Type the numbers below.";scanReveal()})}
 function runScan(file){
  var m=$("#scanmsg");if(!file||scanBusy)return;
  if(!SMP){if(typeof runOcr==="function")runOcr(file);else{m.textContent="Reading labels isn't available in this app yet. Type the numbers below.";scanReveal()}return}
