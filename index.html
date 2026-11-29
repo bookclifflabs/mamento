@@ -1242,16 +1242,161 @@ function rcSum(r){var T={cal:0,p:0,c:0,f:0,fi:0},m=Math.max(1,+r.made||1),o={};r
 function rcFromAI(d){var n=function(v){v=+v;return isFinite(v)&&v>0?Math.round(v*10)/10:0},a=(d&&d.ingredients)||[];if(!a.length)return null;var sm=+d.servings_made>0;
  return {name:cap1(String(d.name||"Recipe")).slice(0,60)||"Recipe",made:sm?+d.servings_made:4,assumed:!sm,ing:a.map(function(x){return {name:cap1(String(x.name||"Ingredient")).slice(0,50),amt:String(x.amount||"").slice(0,30),cal:Math.round(n(x.calories)),p:n(x.protein_g),c:n(x.carbs_g),f:n(x.fat_g),fi:n(x.fiber_g),miss:false}})}}
 var RQP='This is a recipe (photo or text). Reply with only one JSON object: {"name":"recipe name or empty","servings_made":number or null if the recipe does not say,"ingredients":[{"name":"ingredient","amount":"amount as written, e.g. 2 cups","calories":number,"protein_g":number,"carbs_g":number,"fat_g":number,"fiber_g":number}]}. List EVERY ingredient with its amount. The numbers for each ingredient are totals for that listed amount, estimated from typical nutrition values. Do not invent ingredients.';
+// name aliases | kcal, protein, carbs, fat, fiber per 100 g | grams per cup | grams per piece
+var ING=[
+["all purpose flour|plain flour|flour",364,10.3,76.3,1,2.7,125],
+["whole wheat flour|wholemeal flour",340,13.2,72,2.5,10.7,120],
+["bread flour",361,12,72.5,1.7,2.4,127],
+["almond flour|almond meal",600,22,22,50,10,96],
+["cornmeal",362,8.1,76.9,3.9,7.3,157],
+["cornstarch|corn starch",381,0.3,91.3,0.1,0.9,128],
+["rolled oat|oat|oatmeal",379,13.2,67.7,6.5,10.1,81],
+["white rice|rice",365,7.1,80,0.7,1.3,185],
+["brown rice",370,7.9,77.2,2.9,3.5,190],
+["quinoa",368,14.1,64.2,6.1,7,170],
+["pasta|spaghetti|macaroni|penne|noodle",371,13,74.7,1.5,3.2,105],
+["whole wheat bread",252,12.5,42.7,3.5,6,0,32],
+["white bread|bread",265,9,49,3.2,2.7,0,28],
+["bread crumb|breadcrumb",395,13.4,72,5.3,4.5,108],
+["granulated sugar|white sugar|sugar",387,0,100,0,0,200],
+["brown sugar",380,0.1,98,0,0,213],
+["powdered sugar|confectioners sugar|icing sugar",389,0,99.8,0,0,120],
+["honey",304,0.3,82.4,0,0.2,340],
+["maple syrup",260,0,67,0.1,0,315],
+["molasses",290,0,74.7,0.1,0,337],
+["butter",717,0.9,0.1,81.1,0,227,14],
+["olive oil",884,0,0,100,0,216],
+["coconut oil",892,0,0,99.1,0,218],
+["vegetable oil|canola oil|cooking oil|oil",884,0,0,100,0,218],
+["margarine",717,0.2,0.7,80.7,0,227],
+["shortening",884,0,0,100,0,205],
+["lard",902,0,0,100,0,205],
+["mayonnaise|mayo",680,1,0.6,75,0,220],
+["whole milk|milk",61,3.2,4.8,3.3,0,244],
+["skim milk|nonfat milk|fat free milk",34,3.4,5,0.1,0,245],
+["2 percent milk|low fat milk",50,3.3,4.8,2,0,245],
+["buttermilk",40,3.3,4.8,0.9,0,245],
+["heavy cream|whipping cream|double cream|cream",340,2.8,2.8,36.1,0,238],
+["half and half",131,3.1,4.3,11.5,0,242],
+["sour cream",198,2.4,4.6,19.4,0,230],
+["cream cheese",342,6,5.5,34,0,232],
+["greek yogurt",97,9,4,5,0,245],
+["nonfat greek yogurt",59,10.2,3.6,0.4,0,245],
+["yogurt",61,3.5,4.7,3.3,0,245],
+["cheddar cheese|cheddar|cheese",403,24.9,1.3,33.1,0,113],
+["part skim mozzarella",254,24.3,2.8,15.9,0,112],
+["mozzarella",300,22.2,2.2,22.4,0,112],
+["parmesan",431,38.5,4.1,28.6,0,100],
+["cottage cheese",98,11.1,3.4,4.3,0,226],
+["ricotta",174,11.3,3,13,0,246],
+["egg white",52,10.9,0.7,0.2,0,243,33],
+["egg yolk",322,15.9,3.6,26.5,0,243,17],
+["egg",143,12.6,0.7,9.5,0,243,50],
+["chicken breast",120,22.5,0,2.6,0,140,174],
+["chicken thigh",121,19.7,0,4.1,0,140,100],
+["chicken",120,22.5,0,2.6,0,140,174],
+["ground beef|beef mince|hamburger",254,17.2,0,20,0,226],
+["ground turkey",148,19.7,0,7.7,0,226],
+["salmon",208,20.4,0,13.4,0],
+["tuna",116,25.5,0,0.8,0],
+["shrimp|prawn",85,20.1,0,0.5,0],
+["tofu",144,15.8,4.3,8.7,2.3,252],
+["black bean",341,21.6,62.4,1.4,15.5,194],
+["canned bean|kidney bean",91,6,16.6,0.3,6.9,170],
+["chickpea|garbanzo",378,20.5,63,6,12.2,200],
+["lentil",352,24.6,63.4,1.1,10.7,192],
+["peanut butter",588,25,20,50,6,258],
+["almond butter",614,21,19,56,10,250],
+["almond",579,21.2,21.6,49.9,12.5,143],
+["walnut",654,15.2,13.7,65.2,6.7,117],
+["pecan",691,9.2,13.9,72,9.6,109],
+["peanut",567,25.8,16.1,49.2,8.5,146],
+["cashew",553,18.2,30.2,43.9,3.3,137],
+["chia seed|chia",486,16.5,42.1,30.7,34.4,170],
+["flax seed|flaxseed|flax",534,18.3,28.9,42.2,27.3,168],
+["sunflower seed",584,20.8,20,51.5,8.6,140],
+["shredded coconut|coconut flake|coconut",660,6.9,23.7,64.5,16.3,80],
+["chocolate chip|chocolate",479,4.2,63.1,30,5.9,170],
+["dark chocolate",598,7.8,45.9,42.6,10.9,170],
+["cocoa powder|cocoa",228,19.6,57.9,13.7,33.2,86],
+["banana",89,1.1,22.8,0.3,2.6,225,118],
+["apple",52,0.3,13.8,0.2,2.4,125,182],
+["blueberry",57,0.7,14.5,0.3,2.4,148],
+["strawberry",32,0.7,7.7,0.3,2,152],
+["raspberry",52,1.2,11.9,0.7,6.5,123],
+["orange juice",45,0.7,10.4,0.2,0.2,248],
+["orange",47,0.9,11.8,0.1,2.4,180,131],
+["lemon juice",22,0.4,6.9,0.2,0.3,244],
+["lemon",29,1.1,9.3,0.3,2.8,244,58],
+["avocado",160,2,8.5,14.7,6.7,150,150],
+["raisin",299,3.1,79.2,0.5,3.7,145],
+["date",277,1.8,75,0.2,6.7,147,24],
+["tomato paste",82,4.3,18.9,0.5,4.1,262],
+["tomato sauce",24,1.2,5.3,0.3,1.5,245],
+["tomato",18,0.9,3.9,0.2,1.2,180,123],
+["onion",40,1.1,9.3,0.1,1.7,160,110],
+["garlic",149,6.4,33,0.5,2.1,136,3],
+["sweet potato",86,1.6,20.1,0.1,3,133,130],
+["potato",77,2,17.5,0.1,2.2,150,173],
+["carrot",41,0.9,9.6,0.2,2.8,128,61],
+["broccoli",34,2.8,6.6,0.4,2.6,91],
+["spinach",23,2.9,3.6,0.4,2.2,30],
+["bell pepper|pepper",31,1,6,0.3,2.1,149,119],
+["zucchini",17,1.2,3.1,0.3,1,124,196],
+["mushroom",22,3.1,3.3,0.3,1,70],
+["celery",16,0.7,3,0.2,1.6,101,40],
+["pea",81,5.4,14.5,0.4,5.7,145],
+["cauliflower",25,1.9,5,0.3,2,107],
+["cabbage",25,1.3,5.8,0.1,2.5,70],
+["applesauce",42,0.2,11.3,0.1,1.2,244],
+["pumpkin puree|pumpkin",34,1.1,8.1,0.3,2.9,245],
+["coconut milk",197,2,2.8,21.3,0,226],
+["almond milk",15,0.6,0.3,1.2,0.2,240],
+["broth|stock",4,0.6,0.4,0.1,0,240],
+["ketchup",101,1,27.4,0.1,0.3,240],
+["soy sauce",53,8.1,4.9,0.6,0.8,255],
+["vinegar",18,0,0,0,0,239],
+["hummus",166,7.9,14.3,9.6,6,246],
+["jam|jelly",250,0.4,65,0.1,1,320],
+["black bean|kidney bean|pinto bean|navy bean|cannellini bean|white bean|bean",91,6,16.6,0.3,6.9,172,250,"k"],
+["chickpea|garbanzo",139,7,22.5,2.8,6.4,164,250,"k"],
+["lentil",116,9,20.1,0.4,7.9,198,250,"k"],
+["tuna",116,25.5,0,0.8,0,0,140,"k"],
+["white rice|rice",130,2.7,28.2,0.3,0.4,158,0,"c"],
+["brown rice",123,2.7,25.6,1,1.6,195,0,"c"],
+["pasta|spaghetti|macaroni|penne|noodle",158,5.8,30.9,0.9,1.8,140,0,"c"],
+["quinoa",120,4.4,21.3,1.9,2.8,185,0,"c"],
+["chicken breast|chicken",165,31,0,3.6,0,140,0,"c"],
+["black bean|kidney bean|pinto bean|bean",132,8.9,23.7,0.5,8.7,172,0,"c"],
+["chickpea|garbanzo",164,8.9,27.4,2.6,7.6,164,0,"c"],
+["lentil",116,9,20.1,0.4,7.9,198,0,"c"],
+["oatmeal|oat",71,2.5,12,1.5,1.7,234,0,"c"],
+["sweet potato",90,2,20.7,0.2,3.3,200,130,"c"],
+["potato",93,2.5,21.2,0.1,2.2,156,173,"c"]
+];
+function ingNorm(s){return String(s).toLowerCase().replace(/%/g," percent ").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(Boolean).map(function(w){return w.length>3?w.replace(/ies$/,"y").replace(/(ch|sh|x|ss|o)es$/,"$1").replace(/s$/,""):w}).join(" ")}
+var INGX=null;
+function ingIndex(){if(INGX)return INGX;INGX=ING.map(function(r){return {r:r,a:r[0].split("|").map(function(x){return " "+ingNorm(x)+" "})}});return INGX}
+function ingFind(term){
+ var t=ingNorm(term),st="";
+ if(/\b(cooked|boiled|steamed|roasted|baked|grilled)\b/.test(t))st="c";else if(/\b(canned|can|drained|rinsed)\b/.test(t))st="k";
+ t=" "+t.replace(/\b(cooked|boiled|steamed|roasted|baked|grilled|canned|can|drained|rinsed|raw|dry|dried|uncooked|unsalted|salted|organic|plain|unsweetened|boneless|skinless)\b/g," ").replace(/\s+/g," ").trim()+" ";
+ var best=null,bs=0,pass=function(want){ingIndex().forEach(function(e){if((e.r[8]||"")!==want)return;e.a.forEach(function(a){if(t.indexOf(a)>=0){var sc=a.trim().split(" ").length*100+a.length;if(sc>bs){bs=sc;best=e.r}}})})};
+ pass(st);if(!best&&st)pass("");return best}
+function ingGrams(r,q,u){
+ if(u){if(/^cups?$|^tbsp|^tablespoon|^tsp|^teaspoon/.test(u))return q*(r[6]||240)*VUNIT[u];return q*VUNIT[u]}
+ return q*(r[7]||100)}
 function rcParse(raw){
  var t=rcNorm(String(raw).replace(/\r/g,"")),lines=t.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean),SV="one|two|three|four|five|six|eight|ten|twelve";
  var ym=t.match(new RegExp("\\b(?:makes|serves|yields?|servings?)\\s*[:\\-]?\\s*(?:about\\s+)?(\\d+|"+SV+")\\b","i"))||t.match(/\b(\d+)\s+servings?\b/i),made=ym?(vNum(ym[1])||4):4;
  var nm=t.match(/(?:recipe\s+(?:for|is)|making|made|called)\s+([a-z' -]{3,30}?)(?:[,.:;\n]|\s+(?:with|it|that|using|and)\b|$)/i),name=nm?cap1(nm[1].trim()):"";
  if(!name){var l0=lines[0]||"";if(l0&&!/^[\d•*-]/.test(l0)&&l0.length<=40&&!/ingredient|serves|makes|yield/i.test(l0))name=cap1(l0.replace(/[:.]+$/,""))}
  var parts=[];lines.forEach(function(l){if(ym)l=l.replace(ym[0],"");l=l.replace(/^[•*\-–\s]+/,"");l.split(/\s*(?:,|;|\band\b|\bplus\b)\s*/i).forEach(function(x){x=x.trim().replace(/[.]+$/,"").replace(/^[^\d]*:\s*(?=\d)/,"");if(x)parts.push(x)})});
- var ing=[];parts.forEach(function(ph){var m=ph.match(/^(\d+\/\d+|\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|half)\s*(cups?|tbsp|tablespoons?|tsp|teaspoons?|kg|grams?|g|oz|ounces?|lbs?|pounds?|ml|liters?|l)?\b\s*(?:of\s+)?(.*)$/i);if(!m||!m[3])return;var term=m[3].replace(/\([^)]*\)/g,"").replace(/\b(?:chopped|diced|sliced|melted|softened|large|medium|small|fresh|ripe|whole|cooked|raw|packed|minced|grated)\b/gi,"").replace(/\s+/g," ").trim();if(term.length<2)return;ing.push({q:vNum(m[1])||1,u:(m[2]||"").toLowerCase(),term:term,amt:(m[1]+(m[2]?" "+m[2]:"")).trim()})});
+ var ing=[];parts.forEach(function(ph){var m=ph.match(/^(\d+\/\d+|\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|half)\s*(cups?|tbsp|tablespoons?|tsp|teaspoons?|kg|grams?|g|oz|ounces?|lbs?|pounds?|ml|liters?|l)?\b\s*(?:of\s+)?(.*)$/i);if(!m||!m[3])return;var term=m[3].replace(/\([^)]*\)/g,"").replace(/\b(?:chopped|diced|sliced|melted|softened|large|medium|small|fresh|ripe|whole|raw|packed|minced|grated)\b/gi,"").replace(/\s+/g," ").trim();if(term.length<2)return;ing.push({q:vNum(m[1])||1,u:(m[2]||"").toLowerCase(),term:term,amt:(m[1]+(m[2]?" "+m[2]:"")).trim()})});
  if(!ing.length)return Promise.resolve(null);
  var skip=/^(water|salt|pepper|baking soda|baking powder|ice|vanilla|cinnamon|spices?|black pepper)\b/i;
- return Promise.all(ing.map(function(g){var base={name:cap1(g.term).slice(0,50),amt:g.amt,cal:0,p:0,c:0,f:0,fi:0,miss:false};if(skip.test(g.term))return base;
+ return Promise.all(ing.map(function(g){var base={name:cap1(g.term.replace(/\b(?:cans?|canned|cloves?|drained|rinsed|pieces?|slices?|sticks?|stalks?|sprigs?)\b/gi," ").replace(/\s+/g," ").trim()||g.term).slice(0,50),amt:g.amt,cal:0,p:0,c:0,f:0,fi:0,miss:false};if(skip.test(g.term))return base;
+  var tr=ingFind(g.term);if(tr){var gr0=ingGrams(tr,g.q,g.u),f0=gr0/100;base.cal=Math.round(tr[1]*f0);base.p=Math.round(tr[2]*f0*10)/10;base.c=Math.round(tr[3]*f0*10)/10;base.f=Math.round(tr[4]*f0*10)/10;base.fi=Math.round(tr[5]*f0*10)/10;return base}
   return fetch("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(g.term)+"&search_simple=1&action=process&json=1&page_size=6&fields=product_name,nutriments,serving_quantity").then(function(r){return r.json()}).then(function(d){
    var p=((d&&d.products)||[]).filter(function(x){return x.nutriments&&x.nutriments["energy-kcal_100g"]>0})[0];if(!p){base.miss=true;return base}
    var cupg=240;VDEN.some(function(z){if(z[0].test(g.term.toLowerCase())){cupg=z[1];return true}});
