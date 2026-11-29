@@ -66,6 +66,7 @@ td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 img{max-width:100%;border-radius:10px;display:block}
 .warn{}
 html{-webkit-text-size-adjust:100%}
+.vw{display:flex;gap:4px;align-items:center;justify-content:center;height:36px}.vw i{width:5px;height:10px;border-radius:3px;background:var(--acc);display:block;opacity:.45}.vw.on i{opacity:1;animation:vwv 1s ease-in-out infinite}.vw i:nth-child(2n){animation-delay:.15s}.vw i:nth-child(3n){animation-delay:.3s}.vw i:nth-child(5n){animation-delay:.45s}@keyframes vwv{0%,100%{height:8px}50%{height:30px}}@media (prefers-reduced-motion:reduce){.vw.on i{animation:none;height:20px}}
 .pbtn{position:relative;overflow:hidden;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;background:var(--accg);color:#fff;font-weight:600;cursor:pointer}
 .vh{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;min-height:0}
 @media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1c1c1e;--ink:#f2f2f2;--mute:#a1a1aa;--line:#3a3a3c}}
@@ -1209,7 +1210,8 @@ function setUnit(u){var nu=document.getElementById("nu"),iv=document.getElementB
 document.addEventListener("input",function(e){if(e.target.id==="rq"){RQ=e.target.value;var rw=document.getElementById("rwrap");if(rw)rw.innerHTML=qaCard(true);return}
 if(e.target.id==="nc"||e.target.id==="np"||e.target.id==="nca"||e.target.id==="nf"||e.target.id==="nn")updMacro()});
 function addTabs(sel){var ic='fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"',tb=function(id,col,on,svg,lb){return '<button id="'+id+'" aria-pressed="'+on+'" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:10px;border:0;font-size:.75rem;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) '+(on?'12':'6')+'%,var(--card));'+(on?'box-shadow:inset 0 0 0 2px var(--acc);':'')+'"><svg viewBox="0 0 24 24" width="18" height="18" '+ic+' style="color:'+col+'">'+svg+'</svg>'+lb+'</button>'};return '<div style="display:flex;gap:6px;margin-bottom:8px">'+tb("addrec","var(--acc)",sel==="recent",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',"Recent")+(true?tb("addscan","var(--acc)",sel==="scan",'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',"Scan"):'')+tb("addman","var(--acc)",sel==="manual",'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',"Manual")+'</div>'}
-function viewNut(){
+function viewNut(){return viewNut0()+voiceUI()}
+function viewNut0(){
  var Q=null,E=(editI!==null&&(day().food||[])[editI])||null,R=editR!==null?recentFoods()[editR]:null,F0=E||R,f=day().food||[],t=tot();
  function v(k){return F0&&F0[k]!=null?F0[k]:""}
  var amtu=(E&&E.u)||S.unit||"s",amtv=E&&E.pt!=null?E.pt:1;var amg=amtu==="g"||amtu==="ml";if(amg&&!(F0&&F0.sw>0))amtu="s",amg=false;if(amg&&E&&E.sw>0)amtv=Math.round(E.pt*E.sw*10)/10;else if(amg)amtv=F0.sw;else amtv=Math.round(amtv*100)/100;
@@ -1229,6 +1231,111 @@ function viewNut(){
   return '<details class="card psec msec" data-sec="m_'+m+'"'+(sk("m_"+m,false)?' open':'')+'><summary><strong class="sech" style="margin:0">'+m+'</strong><span class="row" style="gap:2px;flex:0 0 auto;margin-left:auto"><span class="hint">'+(items.length?sub.toLocaleString()+' cal':'')+'</span><button class="more" data-am="'+m+'" aria-label="Add to '+m.toLowerCase()+'" style="color:var(--acc)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></summary>'+(items.length?items.map(function(i){var e=f[i];return '<div class="swp"><div class="swbg" aria-hidden="true">Delete</div><div class="ex swfg" data-sdf="'+i+'" data-nr="1"><div class="row sp" style="flex-wrap:nowrap"><strong class="trn">'+(e.ph?'<img src="'+e.ph+'" alt="" style="width:26px;height:26px;object-fit:cover;border-radius:8px;vertical-align:-8px;margin-right:6px">':'')+esc(e.name||"Unnamed food")+'</strong><button class="more" data-ef="'+i+'" aria-label="Edit entry"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div><div class="srv">'+mealLine(e)+'</div></div></div>'}).join(""):'<p class="srv" style="margin:0 0 10px">Nothing logged yet. Tap + to add.</p>')+'</details>'}).join("")+
  waterBlock()+protCard(Math.max(0,dv("pg")-t.p),dv("pg"))+menuPop+popHTML()+pmPop();
 }
+/* ---- Voice + label + recipe logging ---- */
+var VS=null,VSR=null,VT="";
+var SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+var VMIC='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function vTot(it){return Math.round((it.cal||0)*(it.k||1)*(it.pt||1))}
+function vSave(){var ta=document.getElementById("vtx");if(ta&&VS)VS.txt=ta.value}
+function vStop(){if(VSR){try{VSR.stop()}catch(e){}VSR=null}}
+function vListen(){
+ if(!SRC||VSR||!VS)return;
+ try{var r=new SRC(),base=(document.getElementById("vtx")||{value:""}).value.trim();
+  r.lang=navigator.language||"en-US";r.interimResults=true;r.continuous=true;
+  r.onresult=function(e){var s="";for(var i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;var ta=document.getElementById("vtx");if(ta)ta.value=(base?base+" ":"")+s.trim()};
+  r.onend=function(){if(VSR===r)VSR=null;if(VS&&VS.st==="in"&&VS.on){vSave();VS.on=false;render()}};
+  r.onerror=function(e){if(VSR===r)VSR=null;if(VS&&VS.st==="in"){vSave();VS.on=false;VS.msg=(e.error==="not-allowed"||e.error==="service-not-allowed")?"The microphone is blocked. Type it instead, or allow the mic in your browser settings.":(e.error==="no-speech"?"I didn't hear anything. Tap the mic to try again, or type it.":"I couldn't hear that. Tap the mic to try again, or type it.");render()}};
+  r.start();VSR=r;VS.on=true;VS.msg=""}catch(x){VS.on=false}}
+function vNorm(meal0){return function(a){if(!a||!a.name)return null;var n=function(v){v=+v;return isFinite(v)&&v>0?Math.round(v*10)/10:0},m=MEALS.indexOf(a.meal)>=0?a.meal:meal0;return {meal:m,name:String(a.name).slice(0,60),sw:0,pt:1,u:"s",cal:Math.round(n(a.calories)),p:n(a.protein_g),c:n(a.carbs_g),f:n(a.fat_g),fi:n(a.fiber_g),k:1,guess:!!a.guess}}}
+function vParse(txt,meal0){
+ if(SMP){
+  var q='Turn this spoken or typed food log into JSON only: {"items":[{"name":"short food name","meal":"Breakfast|Lunch|Dinner|Snack","calories":number,"protein_g":number,"carbs_g":number,"fat_g":number,"fiber_g":number,"guess":true if the amount eaten was not stated so the portion is a rough guess}]}. One item per food. Numbers are totals for the amount eaten, using typical values. If the person states label numbers, use them exactly. If the text is a recipe (ingredients plus how many servings it makes), return ONE item named after the recipe with numbers for ONE serving, and set guess true unless the amounts are clear. Meal defaults to '+meal0+'. Do not invent foods. Spoken text: """'+txt.slice(0,3000)+'"""';
+  return SMP.json(q,{modelTier:"quick"}).then(function(d){return ((d&&d.items)||[]).map(vNorm(meal0)).filter(Boolean)})}
+ return vFallback(txt,meal0)}
+var VNUM={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:.5};
+function vFallback(txt,meal0){
+ var t=txt.replace(/^\s*(?:for\s+)?(?:breakfast|lunch|dinner|snack)[\s,:-]*/i,"").replace(/^\s*(?:i\s+)?(?:had|ate|eaten)\s+/i,"");
+ var parts=t.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|\bplus\b|\bwith\b)\s*/i).map(function(s){return s.trim()}).filter(Boolean).slice(0,12);
+ return Promise.all(parts.map(function(ph){
+  var g=function(re){var m=ph.match(re);return m?parseFloat(m[1]):0},cal=g(/(\d{2,4})\s*(?:k?cal|calories)/i);
+  var nm=ph.replace(/\d+(?:\.\d+)?\s*(?:g|grams?)?\s*(?:of\s*)?(?:protein|carbs?|carbohydrates?|fat|fiber)/gi,"").replace(/\d{2,4}\s*(?:k?cal|calories)/gi,"").replace(/\b(?:and|with|has|it|that|is|are)\b/gi," ").replace(/\s+/g," ").trim();
+  if(cal){return {meal:meal0,name:cap1(nm||"Food").slice(0,60),sw:0,pt:1,u:"s",cal:cal,p:g(/(\d+(?:\.\d+)?)\s*g?\s*(?:of\s*)?protein/i),c:g(/(\d+(?:\.\d+)?)\s*g?\s*(?:of\s*)?(?:carbs?|carbohydrates?)/i),f:g(/(\d+(?:\.\d+)?)\s*g?\s*(?:of\s*)?fat/i),fi:g(/(\d+(?:\.\d+)?)\s*g?\s*(?:of\s*)?fiber/i),k:1,guess:false}}
+  var w=ph.toLowerCase().replace(/[^a-z0-9.\s'-]/g,"").split(/\s+/),qty=1;
+  if(w[0]&&(VNUM[w[0]]!=null||/^\d+(\.\d+)?$/.test(w[0]))){qty=VNUM[w[0]]!=null?VNUM[w[0]]:parseFloat(w[0]);w.shift()}
+  w=w.filter(function(x){return["of","some","the","a","an","slice","slices","cup","cups","bowl","piece","pieces"].indexOf(x)<0});
+  var term=w.join(" ").trim();if(!term)return null;
+  var miss={meal:meal0,name:cap1(term),sw:0,pt:qty||1,u:"s",cal:0,p:0,c:0,f:0,fi:0,k:1,guess:false,miss:true};
+  return fetch("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(term)+"&search_simple=1&action=process&json=1&page_size=6&fields=product_name,nutriments,serving_quantity").then(function(r){return r.json()}).then(function(d){
+   var p=((d&&d.products)||[]).filter(function(x){return x.nutriments&&x.nutriments["energy-kcal_100g"]>0})[0];if(!p)return miss;
+   var n=p.nutriments,sw=+p.serving_quantity||100,s=function(k){return Math.round((+n[k+"_100g"]||0)*sw/100*10)/10};
+   return {meal:meal0,name:cap1(term),sw:sw,pt:qty||1,u:"s",cal:Math.round(s("energy-kcal")),p:s("proteins"),c:s("carbohydrates"),f:s("fat"),fi:s("fiber"),k:1,guess:true}}).catch(function(){return miss})
+ })).then(function(a){return a.filter(Boolean)})}
+function vFromV(v,nm,meal0){return {meal:meal0||guessMeal(),name:(nm||"Packaged food").slice(0,60),sw:v.nsw||0,pt:1,u:"s",cal:Math.round(v.nc||0),p:v.np||0,c:v.nca||0,f:v.nf||0,fi:v.nfi||0,k:1,guess:false}}
+function labelRead(file,meal0){
+ var det=("BarcodeDetector" in window)?createImageBitmap(file).then(function(bm){return new BarcodeDetector().detect(bm)}).then(function(c){return c&&c[0]&&c[0].rawValue?String(c[0].rawValue).replace(/\D/g,""):""}).catch(function(){return ""}):Promise.resolve("");
+ return det.then(function(code){if(code.length>=8)return barLookup(code).then(function(r){return r&&r.v.nc!=null?vFromV(r.v,r.nm,meal0):null});return null}).then(function(it){
+  if(it)return it;
+  if(SMP&&SCANOK){
+   var q='This photo shows either a packaged-food Nutrition Facts label or a recipe with ingredients. Reply with only one JSON object: {"kind":"label" or "recipe","name":"product or recipe name or empty","serving_g":grams per serving or 0,"calories":number,"protein_g":number,"carbs_g":number,"fat_g":number,"fiber_g":number}. For a label, give the per-serving numbers as printed. For a recipe, estimate ONE serving from the ingredients and the servings it makes (use 4 if not shown). Use null if unreadable. Do not guess label numbers.';
+   return prepImg(file).then(function(img){return SMP.json(q,{images:img,modelTier:"quick"})}).then(function(d){
+    var n=function(x){return typeof x==="number"&&isFinite(x)?x:null};if(!d||n(d.calories)===null)return null;
+    var o=vFromV({nc:n(d.calories),np:n(d.protein_g),nca:n(d.carbs_g),nf:n(d.fat_g),nfi:n(d.fiber_g),nsw:n(d.serving_g)},d.name||(d.kind==="recipe"?"Recipe, 1 serving":""),meal0);o.guess=d.kind==="recipe";return o})}
+  return smallImg(file,1600,.92).then(function(img){return ocrWorker().then(function(w){return w.recognize(img)})}).then(function(r){var v=ocrParse(r.data.text||"");return (v.nc!=null&&(v.np!=null||v.nca!=null||v.nf!=null))?vFromV(v,"",meal0):null})
+ }).catch(function(){return null})}
+function vSheet(){
+ var s=VS,body="",wrap=function(b){return '<div id="vbd" style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:60;display:flex;align-items:flex-end"><div class="card" style="width:100%;margin:0;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--card)">'+b+'</div></div>'};
+ var bt='style="flex:1;min-height:48px"',gb='style="flex:1;min-height:48px;background:none;color:var(--acc);border:1px solid var(--line)"';
+ if(s.st==="busy")return wrap('<p style="text-align:center;font-weight:600;margin:8px 0 4px">Working it out…</p><p class="hint" style="text-align:center;margin:0 0 8px">'+esc(s.busy||"")+'</p>');
+ if(s.st==="in"){
+  body='<p style="text-align:center;font-weight:600;margin:0 0 4px">'+(s.on?"Listening…":(SRC?"Tap the mic to talk":"Tell me what you ate"))+'</p><div class="vw'+(s.on?' on':'')+'"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
+   '<textarea id="vtx" rows="3" placeholder="e.g. two scrambled eggs, a slice of toast with butter, and a big bowl of pasta. You can also say a recipe with how many servings it makes." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin:6px 0 8px">'+esc(s.txt||"")+'</textarea>'+
+   (s.msg?'<p class="hint" style="margin:0 0 8px" role="status">'+esc(s.msg)+'</p>':(SRC?'':'<p class="hint" style="margin:0 0 8px">Tip: your keyboard has a mic button too.</p>'))+
+   '<div class="row" style="flex-wrap:nowrap;gap:8px;margin-bottom:8px">'+(SRC?'<button id="vmic" aria-label="'+(s.on?'Stop listening':'Start listening')+'" style="flex:0 0 48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;'+(s.on?'':'background:none;color:var(--acc);border:1px solid var(--line)')+'">'+VMIC.replace(/width="26" height="26"/,'width="22" height="22"')+'</button>':'')+
+   '<label class="pbtn" style="flex:1;min-height:48px;background:none;color:var(--acc);border:1px solid var(--line);font-size:.9rem">Scan label or recipe<input class="vh" type="file" id="vlab" accept="image/*" capture="environment"></label></div>'+
+   '<div class="row" style="flex-wrap:nowrap;gap:8px"><button id="vcancel" '+gb+'>Cancel</button><button id="vdone" '+bt+'>Done</button></div>';
+  return wrap(body)}
+ var tot=s.items.reduce(function(a,it){return a+vTot(it)},0),any=s.items.some(function(it){return it.guess}),miss=s.items.some(function(it){return it.miss});
+ var rows=s.items.map(function(it,i){
+  var r='<div class="row sp" data-vi="'+i+'" role="button" tabindex="0" style="flex-wrap:nowrap;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer"><span style="min-width:0">'+esc(it.name)+(it.pt!==1?' <span class="hint">× '+it.pt+'</span>':'')+'<br><span class="hint">'+it.meal+'</span></span><b>'+(it.miss?'<span style="color:var(--acc3)">Add cal</span>':(it.guess?'≈ ':'')+vTot(it).toLocaleString())+'</b></div>';
+  if(it.guess&&!it.miss)r+='<div class="row" style="gap:6px;margin:6px 0 4px;align-items:center"><span class="hint">How big?</span>'+[["Small",.7],["Medium",1],["Large",1.4]].map(function(z){var on=(it.k||1)===z[1];return '<button data-vsz="'+i+':'+z[1]+'" style="min-height:34px;padding:4px 12px;font-size:.85rem;'+(on?'':'background:none;color:var(--acc);border:1px solid var(--line)')+'">'+z[0]+'</button>'}).join("")+'</div>';
+  if(s.ed===i)r+='<div style="padding:8px 0 10px;border-bottom:1px solid var(--line)"><input id="ved_n" value="'+esc(it.name)+'" aria-label="Food name" style="width:100%;margin:0 0 8px;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit"><div class="row" style="flex-wrap:nowrap;gap:8px;margin-bottom:8px"><input id="ved_c" inputmode="decimal" value="'+(it.cal||"")+'" placeholder="Calories" aria-label="Calories" style="flex:1;min-width:0;margin:0;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit"><input id="ved_p" inputmode="decimal" value="'+it.pt+'" aria-label="Servings" style="flex:0 0 72px;min-width:0;margin:0;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit"><select id="ved_m" aria-label="Meal" style="flex:1;min-width:0;margin:0">'+MEALS.map(function(m){return '<option'+(m===it.meal?' selected':'')+'>'+m+'</option>'}).join("")+'</select></div><button data-vrm="'+i+'" style="min-height:40px;background:none;color:var(--del);border:1px solid var(--line)">Remove</button></div>';
+  return r}).join("");
+ if(!s.items.length)rows='<p class="hint" style="margin:8px 0">I didn\'t catch any foods. Try again, or add one by hand.</p>';
+ return wrap('<h2 style="font-size:1.1rem;margin:0 0 4px">Here\'s what I heard</h2>'+rows+'<p class="hint" style="margin:8px 0">Tap any item to edit.'+(any?' Estimates, so check amounts.':'')+(miss?' Items marked Add cal need numbers.':'')+(s.msg?' '+esc(s.msg):'')+'</p>'+
+  '<button id="vadd" style="width:100%;min-height:48px"'+(s.items.length?'':' disabled')+'>Add all '+s.items.length+' · '+tot.toLocaleString()+' cal</button><div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:8px"><button id="vagain" '+gb+'>Say it again</button><button id="vcancel" '+gb+'>Cancel</button></div>')}
+function voiceUI(){
+ if(tab!=="nut")return '';
+ var h='';
+ if(!VS&&ADDM===null&&editI===null&&editQ===null&&editR===null&&POP===null)h+='<button id="vfab" aria-label="Log food by voice" style="position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;z-index:40;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)">'+VMIC+'</button>';
+ if(VS)h+=vSheet();
+ if(VT)h+='<div id="vtoast" role="status" style="position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:.9rem;z-index:70">✓ '+esc(VT)+'</div>';
+ return h}
+function vOpen(){VS={st:"in",txt:"",items:[],on:!!SRC,msg:"",ed:null};render();vListen()}
+function vClose(){vStop();VS=null;render()}
+function vProcess(p,busy){VS.st="busy";VS.busy=busy||"";render();p.then(function(items){if(!VS)return;VS.items=(VS.items||[]).concat(items||[]);VS.st="rev";VS.ed=null;VS.msg="";render()}).catch(function(){if(!VS)return;VS.st="in";VS.msg="Something went wrong. Try again, or type it.";render()})}
+document.addEventListener("click",function(e){
+ var t=e.target.closest?e.target.closest("button,[data-vi]"):e.target;if(!t)return;
+ if(t.id==="vfab"){vOpen();return}
+ if(!VS)return;
+ if(t.id==="vcancel"){vClose();return}
+ if(t.id==="vmic"){vSave();if(VS.on){vStop();VS.on=false;render()}else{VS.on=true;render();vListen()}return}
+ if(t.id==="vdone"){vSave();vStop();VS.on=false;var tx=(VS.txt||"").trim();if(!tx){VS.msg="Say or type what you ate first.";render();return}var mm=tx.match(/\b(breakfast|lunch|dinner|snack)\b/i);VS.meal0=mm?cap1(mm[1].toLowerCase()):guessMeal();vProcess(vParse(tx,VS.meal0),SMP?"":"Matching foods in a database");return}
+ if(t.id==="vagain"){vStop();VS.st="in";VS.txt="";VS.items=[];VS.on=!!SRC;VS.msg="";VS.ed=null;render();vListen();return}
+ if(t.dataset&&t.dataset.vsz){var z=t.dataset.vsz.split(":");VS.items[+z[0]].k=+z[1];render();return}
+ if(t.dataset&&t.dataset.vrm){VS.items.splice(+t.dataset.vrm,1);VS.ed=null;render();return}
+ if(t.dataset&&t.dataset.vi!==undefined){var i=+t.dataset.vi;VS.ed=VS.ed===i?null:i;render();return}
+ if(t.id==="vadd"){var r=day();VS.items.forEach(function(it){var k=it.k||1,sc=function(x){return Math.round((x||0)*k*10)/10},ne={meal:it.meal,name:it.name,sw:it.sw||0,pt:it.pt||1,u:"s",cal:Math.round((it.cal||0)*k),p:sc(it.p),c:sc(it.c),f:sc(it.f),fi:sc(it.fi)};(r.food=r.food||[]).push(ne);OPENS["m_"+ne.meal]=true;rememberFood(ne,false)});var n=VS.items.length;vStop();VS=null;VT="Added "+n+" food"+(n===1?"":"s");save();render();setTimeout(function(){VT="";var el=document.getElementById("vtoast");if(el)el.remove()},2600);return}
+},true);
+document.addEventListener("change",function(e){
+ var t=e.target;if(!t||!VS)return;
+ if(t.id==="vlab"&&t.files&&t.files[0]){var f=t.files[0];t.value="";vSave();vStop();VS.on=false;var m0=VS.meal0||guessMeal();vProcess(labelRead(f,m0).then(function(it){if(!it){VS.msg="I couldn't read that. Try a sharper, closer photo.";return []}return [it]}),"Reading the photo");return}
+ if(VS.st==="rev"&&VS.ed!==null&&VS.items[VS.ed]){var it=VS.items[VS.ed];
+  if(t.id==="ved_n"){it.name=t.value.trim().slice(0,60)||it.name;it.miss=false}
+  else if(t.id==="ved_c"){var c=parseFloat(t.value);it.cal=isFinite(c)&&c>=0?Math.round(c):0;if(it.cal>0)it.miss=false;it.guess=false;it.k=1}
+  else if(t.id==="ved_p"){var p=parseFloat(t.value);it.pt=isFinite(p)&&p>0?p:1}
+  else if(t.id==="ved_m"){it.meal=t.value}
+  else return;render()}
+});
 function waterBlock(){return '<div class="wblk"><strong class="sech" style="margin:0">Water</strong>'+waterRow()+'</div>'}
 function waterRow(){var n=+day().water||0,G=6,gl='',dp='color-mix(in srgb,var(--acc) 62%,#000)';for(var i=0;i<G;i++){var two=n>G&&i<n-G,fl=n>G||i<n,c=two?dp:'var(--acc)';gl+='<button class="wdp" data-wd="'+(i+1)+'" aria-label="Water: '+(i+1)+' glass'+(i?'es':'')+'"><svg viewBox="0 0 14 18" width="12" height="16" aria-hidden="true"><path d="M7 1.5C7 1.5 2 7.5 2 11.2a5 5 0 0 0 10 0C12 7.5 7 1.5 7 1.5z" fill="'+(fl?c:'none')+'" fill-opacity="'+(two?'.9':(fl?'.5':'0'))+'" stroke="'+c+'" stroke-width="1.5" stroke-linejoin="round"/></svg></button>'}
  return '<span class="wrow" style="margin:0"><span class="wgl" role="group" aria-label="Water: '+n+' glasses. Tap a drop to set glasses.">'+gl+(n>G?'<b style="margin-left:2px;font-size:.8rem;color:'+dp+'">'+n+'</b>':'')+'</span>'+(n>=G?'<button class="more" data-wat="1" aria-label="Add a glass" style="color:var(--acc);min-width:34px;min-height:34px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>':'')+'</span>'}
