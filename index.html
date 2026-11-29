@@ -295,6 +295,7 @@ function cycleCard(){var c=S.cyc||{},td=iso(new Date());
  var fert={},ovd={};
  var lateN=cycLate(td);
  if(c.start){if(!lateN)for(var q=1;q<=4;q++){var nx=addD(c.start,L*q);for(var z=0;z<P;z++)if(!S.pdOff&&addD(nx,z)>td)pred[addD(nx,z)]=1}
+  if(lateN&&!S.pdOff)for(var wz=1;wz<=7;wz++)pred[addD(td,wz)]=1;
   var sts=cycRuns().map(function(r){return r.s});if(!lateN)for(q=1;q<=4;q++)sts.push(addD(c.start,L*q));
   if(!S.fwOff)sts.forEach(function(st,ix){var ln=ix<sts.length-1?dDiff(st,sts[ix+1]):L;if(ln<21||ln>45)ln=L;var ov=ln-14;for(var f=ov-6;f<=ov;f++)fert[addD(st,f)]=1;ovd[addD(st,ov-1)]=1})}
  "MTWTFSS".split("").forEach(function(x){cells+='<span style="font-size:.75rem;color:var(--mute);padding:4px 0">'+x+'</span>'});
