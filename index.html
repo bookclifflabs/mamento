@@ -1246,14 +1246,48 @@ function vListen(){
   r.onend=function(){if(VSR===r)VSR=null;if(VS&&VS.st==="in"&&VS.on){vSave();VS.on=false;render()}};
   r.onerror=function(e){if(VSR===r)VSR=null;if(VS&&VS.st==="in"){vSave();VS.on=false;VS.msg=(e.error==="not-allowed"||e.error==="service-not-allowed")?"The microphone is blocked. Type it instead, or allow the mic in your browser settings.":(e.error==="no-speech"?"I didn't hear anything. Tap the mic to try again, or type it.":"I couldn't hear that. Tap the mic to try again, or type it.");render()}};
   r.start();VSR=r;VS.on=true;VS.msg=""}catch(x){VS.on=false}}
-function vNorm(meal0){return function(a){if(!a||!a.name)return null;var n=function(v){v=+v;return isFinite(v)&&v>0?Math.round(v*10)/10:0},m=MEALS.indexOf(a.meal)>=0?a.meal:meal0;return {meal:m,name:String(a.name).slice(0,60),sw:0,pt:1,u:"s",cal:Math.round(n(a.calories)),p:n(a.protein_g),c:n(a.carbs_g),f:n(a.fat_g),fi:n(a.fiber_g),k:1,guess:!!a.guess}}}
+function vNorm(meal0){return function(a){if(!a||!a.name)return null;var n=function(v){v=+v;return isFinite(v)&&v>0?Math.round(v*10)/10:0},m=MEALS.indexOf(a.meal)>=0?a.meal:meal0,sv=+a.servings_eaten>0?+a.servings_eaten:1,st=!!a.stated;return {meal:m,name:String(a.name).slice(0,60),sw:n(a.serving_g),pt:sv,u:"s",cal:Math.round(n(a.calories)),p:n(a.protein_g),c:n(a.carbs_g),f:n(a.fat_g),fi:n(a.fiber_g),k:1,guess:!!a.guess&&!st,est:!st}}}
 function vParse(txt,meal0){
  if(SMP){
-  var q='Turn this spoken or typed food log into JSON only: {"items":[{"name":"short food name","meal":"Breakfast|Lunch|Dinner|Snack","calories":number,"protein_g":number,"carbs_g":number,"fat_g":number,"fiber_g":number,"guess":true if the amount eaten was not stated so the portion is a rough guess}]}. One item per food. Numbers are totals for the amount eaten, using typical values. If the person states label numbers, use them exactly. If the text is a recipe (ingredients plus how many servings it makes), return ONE item named after the recipe with numbers for ONE serving, and set guess true unless the amounts are clear. Meal defaults to '+meal0+'. Do not invent foods. Spoken text: """'+txt.slice(0,3000)+'"""';
+  var q='Turn this spoken or typed food log into JSON only: {"items":[{"name":"short food or recipe name","meal":"Breakfast|Lunch|Dinner|Snack","calories":number,"protein_g":number,"carbs_g":number,"fat_g":number,"fiber_g":number,"serving_g":grams in one serving or 0,"servings_eaten":number of servings eaten (1 if not said),"stated":true only if the person said the calories or macros themselves,"guess":true if the amount eaten was not stated so the portion is a rough guess}]}. All numbers are for ONE serving. Rules: (1) If the person says calories, protein, carbs, fat, fiber, serving size or number of servings, use those exact numbers and set stated true. If they give macros but not calories, calculate calories as 4 per gram of protein and carbs plus 9 per gram of fat. If they give calories but not some macros, estimate the missing ones. (2) For plain foods with no numbers, estimate typical values, where one serving is the amount eaten, e.g. two eggs is one serving of 2 eggs. (3) For a recipe (ingredients with quantities and how much it makes), add up the calories and macros of every ingredient, divide by the number it makes (use 4 if not said) and return ONE item named after the recipe for one serving; servings_eaten is how many servings they ate (1 if not said); stated false; guess false. One item per food otherwise. Meal defaults to '+meal0+'. Do not invent foods. Spoken text: """'+txt.slice(0,3000)+'"""';
   return SMP.json(q,{modelTier:"quick"}).then(function(d){return ((d&&d.items)||[]).map(vNorm(meal0)).filter(Boolean)})}
  return vFallback(txt,meal0)}
 var VNUM={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:.5};
+var VNOTE="";
+function vNum(x){x=String(x).toLowerCase();if(VNUM[x]!=null)return VNUM[x];var m=x.match(/^(\d+)\/(\d+)$/);return m?m[1]/m[2]:parseFloat(x)}
+function vNut(t){var N='(\\d+(?:\\.\\d+)?)',pick=function(nm){var a=new RegExp(N+'\\s*(?:g|grams?)?\\s*(?:of\\s*)?(?:'+nm+')\\b','i'),b=new RegExp('\\b(?:'+nm+')\\b\\D{0,14}?'+N,'i'),m=t.match(a)||t.match(b);return m?parseFloat(m[1]):null};
+ var cm=t.match(/(\d{2,4})\s*(?:k?cal|calories)\b/i)||t.match(/\bcalories\D{0,14}?(\d{2,4})/i),o={cal:cm?parseFloat(cm[1]):null,p:pick("protein"),c:pick("carbs?|carbohydrates?"),f:pick("fat"),fi:pick("fiber|fibre")};
+ var sz=t.match(/serving\s*size\D{0,10}?(\d+(?:\.\d+)?)\s*(?:g|grams?|ml)/i)||t.match(/(\d+(?:\.\d+)?)\s*(?:g|grams?|ml)\s*(?:per\s*)?serving/i);o.sw=sz?parseFloat(sz[1]):0;
+ var ea=t.match(/\b(?:had|ate|eat|eaten|have|having)\s+(?:about\s+)?(\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|half)\s+(?:servings?|portions?)/i)||t.match(/\b(\d+(?:\.\d+)?|one|two|three|four|five|six|half)\s+servings?\s+(?:of it|eaten)/i);o.srv=ea?vNum(ea[1]):1;
+ o.has=o.cal!=null||o.p!=null||o.c!=null||o.f!=null;return o}
+var VDEN=[[/flour/,125],[/powdered|icing/,120],[/sugar/,200],[/butter|margarine/,227],[/oil/,218],[/honey|syrup|molasses/,340],[/rice/,185],[/oats?/,90],[/cocoa/,85],[/nuts?|almond|walnut|pecan/,140],[/cheese/,113],[/chips?/,170],[/raisin|cranberr/,150],[/peanut butter|almond butter/,258],[/yogurt|sour cream/,245]];
+var VUNIT={g:1,gram:1,grams:1,kg:1000,oz:28.35,ounce:28.35,ounces:28.35,lb:453.6,lbs:453.6,pound:453.6,pounds:453.6,ml:1,l:1000,liter:1000,liters:1000,cup:1,cups:1,tbsp:1/16,tablespoon:1/16,tablespoons:1/16,tsp:1/48,teaspoon:1/48,teaspoons:1/48};
+function vRecipe(txt,meal0){
+ var t=txt.replace(/\s+/g," "),ym=t.match(/\b(?:makes|serves|yields?)\s+(?:about\s+)?(\d+|one|two|three|four|five|six|eight|ten|twelve)\b(?:\s+(?:servings?|portions?|people|muffins?|cookies?|pieces?|slices?|bars?|pancakes?))?/i)||t.match(/\b(\d+)\s+servings?\s+(?:total|in all)/i);
+ if(!ym)return null;var made=Math.max(1,vNum(ym[1])||4),ea=t.match(/\b(?:i\s+)?(?:had|ate|eat|eaten|have)\s+(\d+(?:\.\d+)?|a|an|one|two|three|four|half)\s+(?:servings?|portions?|pieces?|slices?)/i),eaten=ea?(vNum(ea[1])||1):1;
+ var nm=t.match(/(?:recipe\s+(?:for|is)|making|made|called)\s+([a-z' -]{3,30}?)(?:[,.:;]|\s+(?:with|it|that|using|and)\b|$)/i),name=nm?cap1(nm[1].trim()):"Recipe";
+ var body=(t.indexOf(":")>0?t.slice(t.indexOf(":")+1):t).replace(ym[0],"").replace(ea?ea[0]:"@@","").replace(/^.*?(?:ingredients?|recipe|with|uses?|using|it has|has)\s*[:,-]?\s*/i,function(m){return /ingredients?|uses?|using|it has|has|with/i.test(m)?"":m});
+ var parts=body.split(/\s*(?:,|;|\band\b|\bplus\b)\s*/i).map(function(x){return x.trim().replace(/[.]+$/,"")}).filter(Boolean),ing=[];
+ parts.forEach(function(ph){var m=ph.match(/^(\d+\/\d+|\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|half)\s*(cups?|tbsp|tablespoons?|tsp|teaspoons?|kg|grams?|g|oz|ounces?|lbs?|pounds?|ml|liters?|l)?\b\s*(?:of\s+)?(.*)$/i);if(!m||!m[3])return;var term=m[3].replace(/\b(?:chopped|diced|sliced|melted|softened|large|medium|small|fresh|ripe|whole|cooked|raw|packed)\b/gi,"").replace(/\s+/g," ").trim();if(term)ing.push({q:vNum(m[1])||1,u:(m[2]||"").toLowerCase(),term:term})});
+ if(ing.length<2)return null;var skip=/^(water|salt|pepper|baking soda|baking powder|ice|vanilla|cinnamon|spices?)\b/i;
+ return Promise.all(ing.map(function(g){if(skip.test(g.term))return {z:1};
+  return fetch("https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(g.term)+"&search_simple=1&action=process&json=1&page_size=6&fields=product_name,nutriments,serving_quantity").then(function(r){return r.json()}).then(function(d){
+   var p=((d&&d.products)||[]).filter(function(x){return x.nutriments&&x.nutriments["energy-kcal_100g"]>0})[0];if(!p)return null;
+   var cupg=240;VDEN.some(function(z){if(z[0].test(g.term.toLowerCase())){cupg=z[1];return true}});
+   var gr=g.u?(/^cups?$|^tbsp|^tablespoon|^tsp|^teaspoon/.test(g.u)?g.q*cupg*VUNIT[g.u]:g.q*VUNIT[g.u]):g.q*(+p.serving_quantity||(/egg/i.test(g.term)?50:100));
+   var n=p.nutriments,s=function(k){return(+n[k+"_100g"]||0)*gr/100};return {cal:s("energy-kcal"),p:s("proteins"),c:s("carbohydrates"),f:s("fat"),fi:s("fiber")}}).catch(function(){return null})})).then(function(a){
+  var ok=a.filter(function(x){return x&&!x.z}),bad=a.filter(function(x){return !x}).length;if(!ok.length)return null;
+  var T={cal:0,p:0,c:0,f:0,fi:0};ok.forEach(function(x){for(var k in T)T[k]+=x[k]||0});var r=function(v){return Math.round(v/made*10)/10};
+  if(bad)VNOTE=bad+" ingredient"+(bad>1?"s":"")+" not found, so the total may be low. Tap the item to correct it.";
+  return [{meal:meal0,name:name,sw:0,pt:eaten,u:"s",cal:Math.round(T.cal/made),p:r(T.p),c:r(T.c),f:r(T.f),fi:r(T.fi),k:1,guess:false,est:true}]})}
+function vStated(t,meal0){var o=vNut(t),nm=t.replace(/^\s*(?:for\s+)?(?:breakfast|lunch|dinner|snack)[\s,:-]*/i,"").replace(/^\s*(?:i\s+)?(?:had|ate|eaten)\s+/i,"").split(/\s*(?:,|;|\bwith\b|\bit has\b|\bhas\b|\bthat has\b|\bwhich has\b)\s*/i)[0].replace(/\d.*$/,"").trim();
+ var cal=o.cal!=null?o.cal:Math.round(4*(o.p||0)+4*(o.c||0)+9*(o.f||0));
+ return [{meal:meal0,name:cap1(nm||"Food").slice(0,60),sw:o.sw||0,pt:o.srv>0?o.srv:1,u:"s",cal:cal,p:o.p||0,c:o.c||0,f:o.f||0,fi:o.fi||0,k:1,guess:false,est:o.cal==null}]}
 function vFallback(txt,meal0){
+ var rec=vRecipe(txt,meal0);if(rec)return rec.then(function(r){return r||vFallback2(txt,meal0)});
+ return vFallback2(txt,meal0)}
+function vFallback2(txt,meal0){
+ var nt=vNut(txt);if(nt.has&&(nt.cal!=null||(nt.p!=null&&nt.c!=null)))return Promise.resolve(vStated(txt,meal0));
  var t=txt.replace(/^\s*(?:for\s+)?(?:breakfast|lunch|dinner|snack)[\s,:-]*/i,"").replace(/^\s*(?:i\s+)?(?:had|ate|eaten)\s+/i,"");
  var parts=t.split(/\s*(?:,|;|\band then\b|\bthen\b|\band\b|\bplus\b|\bwith\b)\s*/i).map(function(s){return s.trim()}).filter(Boolean).slice(0,12);
  return Promise.all(parts.map(function(ph){
@@ -1288,7 +1322,7 @@ function vSheet(){
  if(s.st==="busy")return wrap('<p style="text-align:center;font-weight:600;margin:8px 0 4px">Working it out…</p><p class="hint" style="text-align:center;margin:0 0 8px">'+esc(s.busy||"")+'</p>');
  if(s.st==="in"){
   body='<p style="text-align:center;font-weight:600;margin:0 0 4px">'+(s.on?"Listening…":(SRC?"Tap the mic to talk":"Tell me what you ate"))+'</p><div class="vw'+(s.on?' on':'')+'"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
-   '<textarea id="vtx" rows="3" placeholder="e.g. two scrambled eggs, a slice of toast with butter, and a big bowl of pasta. You can also say a recipe with how many servings it makes." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin:6px 0 8px">'+esc(s.txt||"")+'</textarea>'+
+   '<textarea id="vtx" rows="3" placeholder="Say what you ate. Add calories, protein, carbs, fat or serving size if you know them. For a recipe, say the ingredients, amounts and how many it makes." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin:6px 0 8px">'+esc(s.txt||"")+'</textarea>'+
    (s.msg?'<p class="hint" style="margin:0 0 8px" role="status">'+esc(s.msg)+'</p>':(SRC?'':'<p class="hint" style="margin:0 0 8px">Tip: your keyboard has a mic button too.</p>'))+
    '<div class="row" style="flex-wrap:nowrap;gap:8px;margin-bottom:8px">'+(SRC?'<button id="vmic" aria-label="'+(s.on?'Stop listening':'Start listening')+'" style="flex:0 0 48px;min-height:48px;padding:0;display:flex;align-items:center;justify-content:center;'+(s.on?'':'background:none;color:var(--acc);border:1px solid var(--line)')+'">'+VMIC.replace(/width="26" height="26"/,'width="22" height="22"')+'</button>':'')+
    '<label class="pbtn" style="flex:1;min-height:48px;background:none;color:var(--acc);border:1px solid var(--line);font-size:.9rem">Scan label or recipe<input class="vh" type="file" id="vlab" accept="image/*" capture="environment"></label></div>'+
@@ -1296,12 +1330,12 @@ function vSheet(){
   return wrap(body)}
  var tot=s.items.reduce(function(a,it){return a+vTot(it)},0),any=s.items.some(function(it){return it.guess}),miss=s.items.some(function(it){return it.miss});
  var rows=s.items.map(function(it,i){
-  var r='<div class="row sp" data-vi="'+i+'" role="button" tabindex="0" style="flex-wrap:nowrap;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer"><span style="min-width:0">'+esc(it.name)+(it.pt!==1?' <span class="hint">× '+it.pt+'</span>':'')+'<br><span class="hint">'+it.meal+'</span></span><b>'+(it.miss?'<span style="color:var(--acc3)">Add cal</span>':(it.guess?'≈ ':'')+vTot(it).toLocaleString())+'</b></div>';
+  var r='<div class="row sp" data-vi="'+i+'" role="button" tabindex="0" style="flex-wrap:nowrap;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer"><span style="min-width:0">'+esc(it.name)+(it.pt!==1?' <span class="hint">× '+it.pt+'</span>':'')+'<br><span class="hint">'+it.meal+'</span></span><b>'+(it.miss?'<span style="color:var(--acc3)">Add cal</span>':((it.guess||it.est)?'≈ ':'')+vTot(it).toLocaleString())+'</b></div>';
   if(it.guess&&!it.miss)r+='<div class="row" style="gap:6px;margin:6px 0 4px;align-items:center"><span class="hint">How big?</span>'+[["Small",.7],["Medium",1],["Large",1.4]].map(function(z){var on=(it.k||1)===z[1];return '<button data-vsz="'+i+':'+z[1]+'" style="min-height:34px;padding:4px 12px;font-size:.85rem;'+(on?'':'background:none;color:var(--acc);border:1px solid var(--line)')+'">'+z[0]+'</button>'}).join("")+'</div>';
   if(s.ed===i)r+='<div style="padding:8px 0 10px;border-bottom:1px solid var(--line)"><input id="ved_n" value="'+esc(it.name)+'" aria-label="Food name" style="width:100%;margin:0 0 8px;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit"><div class="row" style="flex-wrap:nowrap;gap:8px;margin-bottom:8px"><input id="ved_c" inputmode="decimal" value="'+(it.cal||"")+'" placeholder="Calories" aria-label="Calories" style="flex:1;min-width:0;margin:0;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit"><input id="ved_p" inputmode="decimal" value="'+it.pt+'" aria-label="Servings" style="flex:0 0 72px;min-width:0;margin:0;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit"><select id="ved_m" aria-label="Meal" style="flex:1;min-width:0;margin:0">'+MEALS.map(function(m){return '<option'+(m===it.meal?' selected':'')+'>'+m+'</option>'}).join("")+'</select></div><button data-vrm="'+i+'" style="min-height:40px;background:none;color:var(--del);border:1px solid var(--line)">Remove</button></div>';
   return r}).join("");
  if(!s.items.length)rows='<p class="hint" style="margin:8px 0">I didn\'t catch any foods. Try again, or add one by hand.</p>';
- return wrap('<h2 style="font-size:1.1rem;margin:0 0 4px">Here\'s what I heard</h2>'+rows+'<p class="hint" style="margin:8px 0">Tap any item to edit.'+(any?' Estimates, so check amounts.':'')+(miss?' Items marked Add cal need numbers.':'')+(s.msg?' '+esc(s.msg):'')+'</p>'+
+ return wrap('<h2 style="font-size:1.1rem;margin:0 0 4px">Here\'s what I heard</h2>'+rows+'<p class="hint" style="margin:8px 0">Tap any item to edit.'+(any||s.items.some(function(it){return it.est})?' Estimates, so check amounts.':'')+(miss?' Items marked Add cal need numbers.':'')+(s.msg?' '+esc(s.msg):'')+'</p>'+
   '<button id="vadd" style="width:100%;min-height:48px"'+(s.items.length?'':' disabled')+'>Add all '+s.items.length+' · '+tot.toLocaleString()+' cal</button><div class="row" style="flex-wrap:nowrap;gap:8px;margin-top:8px"><button id="vagain" '+gb+'>Say it again</button><button id="vcancel" '+gb+'>Cancel</button></div>')}
 function voiceUI(){
  if(tab!=="nut")return '';
@@ -1312,7 +1346,7 @@ function voiceUI(){
  return h}
 function vOpen(){VS={st:"in",txt:"",items:[],on:!!SRC,msg:"",ed:null};render();vListen()}
 function vClose(){vStop();VS=null;render()}
-function vProcess(p,busy){VS.st="busy";VS.busy=busy||"";render();p.then(function(items){if(!VS)return;VS.items=(VS.items||[]).concat(items||[]);VS.st="rev";VS.ed=null;VS.msg="";render()}).catch(function(){if(!VS)return;VS.st="in";VS.msg="Something went wrong. Try again, or type it.";render()})}
+function vProcess(p,busy){VS.st="busy";VS.busy=busy||"";render();VNOTE="";p.then(function(items){if(!VS)return;VS.items=(VS.items||[]).concat(items||[]);VS.st="rev";VS.ed=null;VS.msg=VNOTE;VNOTE="";render()}).catch(function(){if(!VS)return;VS.st="in";VS.msg="Something went wrong. Try again, or type it.";render()})}
 document.addEventListener("click",function(e){
  var t=e.target.closest?e.target.closest("button,[data-vi]"):e.target;if(!t)return;
  if(t.id==="vfab"){vOpen();return}
@@ -1328,7 +1362,7 @@ document.addEventListener("click",function(e){
 },true);
 document.addEventListener("change",function(e){
  var t=e.target;if(!t||!VS)return;
- if(t.id==="vlab"&&t.files&&t.files[0]){var f=t.files[0];t.value="";vSave();vStop();VS.on=false;var m0=VS.meal0||guessMeal();vProcess(labelRead(f,m0).then(function(it){if(!it){VS.msg="I couldn't read that. Try a sharper, closer photo.";return []}return [it]}),"Reading the photo");return}
+ if(t.id==="vlab"&&t.files&&t.files[0]){var f=t.files[0];t.value="";vSave();vStop();VS.on=false;var m0=VS.meal0||guessMeal();vProcess(labelRead(f,m0).then(function(it){if(!it){VNOTE="I couldn't read that. Try a sharper, closer photo.";return []}return [it]}),"Reading the photo");return}
  if(VS.st==="rev"&&VS.ed!==null&&VS.items[VS.ed]){var it=VS.items[VS.ed];
   if(t.id==="ved_n"){it.name=t.value.trim().slice(0,60)||it.name;it.miss=false}
   else if(t.id==="ved_c"){var c=parseFloat(t.value);it.cal=isFinite(c)&&c>=0?Math.round(c):0;if(it.cal>0)it.miss=false;it.guess=false;it.k=1}
