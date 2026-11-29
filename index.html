@@ -294,8 +294,8 @@ function cycleCard(){var c=S.cyc||{},td=iso(new Date());
  var i=cycInfo(date),m=CYM||td.slice(0,7)+"-01",first=new Date(m+"T12:00:00"),wd=(first.getDay()+6)%7,dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),L=+c.len||28,P=+c.plen||5,pred={},cells="";
  var fert={},ovd={};
  var lateN=cycLate(td);
- if(c.start&&!lateN){for(var q=1;q<=4;q++){var nx=addD(c.start,L*q);for(var z=0;z<P;z++)if(!S.pdOff&&addD(nx,z)>td)pred[addD(nx,z)]=1}
-  var sts=cycRuns().map(function(r){return r.s});for(q=1;q<=4;q++)sts.push(addD(c.start,L*q));
+ if(c.start){if(!lateN)for(var q=1;q<=4;q++){var nx=addD(c.start,L*q);for(var z=0;z<P;z++)if(!S.pdOff&&addD(nx,z)>td)pred[addD(nx,z)]=1}
+  var sts=cycRuns().map(function(r){return r.s});if(!lateN)for(q=1;q<=4;q++)sts.push(addD(c.start,L*q));
   if(!S.fwOff)sts.forEach(function(st,ix){var ln=ix<sts.length-1?dDiff(st,sts[ix+1]):L;if(ln<21||ln>45)ln=L;var ov=ln-14;for(var f=ov-6;f<=ov;f++)fert[addD(st,f)]=1;ovd[addD(st,ov-1)]=1})}
  "MTWTFSS".split("").forEach(function(x){cells+='<span style="font-size:.75rem;color:var(--mute);padding:4px 0">'+x+'</span>'});
  for(var b=0;b<wd;b++)cells+='<span></span>';
