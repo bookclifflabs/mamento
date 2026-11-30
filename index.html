@@ -261,12 +261,12 @@ var DLD=null;
 try{if(window.claude&&claude.use){claude.use("downloads").then(function(d){DLD=d;if(d&&tab==="prog")render()}).catch(function(){})}}catch(e){}
 function csvq(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function buildCSV(){
- var H=["date","type","item","meal","serving_g","portion","calories","protein_g","carbs_g","fat_g","fiber_g","weight_lb","waist_in","hips_in","arms_in","thighs_in","calves_in","arm_left_in","arm_right_in","thigh_left_in","thigh_right_in","calf_left_in","calf_right_in","pelvic_floor","weights","steps_done","total_steps","walk_minutes","walk_steps","set","lift_weight_lb","lift_reps"],rows=[H];
+ var H=["date","type","item","meal","serving_g","servings","calories","protein_g","carbs_g","fat_g","fiber_g","weight_lb","waist_in","hips_in","arms_in","thighs_in","calves_in","arm_left_in","arm_right_in","thigh_left_in","thigh_right_in","calf_left_in","calf_right_in","pelvic_floor","weights","steps_done","total_steps","walk_minutes","walk_steps","set","lift_weight_lb","lift_reps"],rows=[H];
  function add(o){rows.push(H.map(function(h){return csvq(o[h])}))}
  var ds=Object.keys(S.days).sort();
  ds.forEach(function(d){var r=S.days[d],w=walksOf(r),wm=0,ws=0;w.forEach(function(x){wm+=+x.min||0;ws+=+x.steps||0});
   add({date:d,type:"day",pelvic_floor:(r.yoga||r.pfp)?1:0,weights:r.strength?1:0,steps_done:(r.stepsOn||r.steps>0)?1:0,total_steps:r.steps||"",walk_minutes:wm||"",walk_steps:ws||""});
-  (r.food||[]).forEach(function(e){add({date:d,type:"food",item:e.name||"",meal:e.meal,serving_g:e.sw||"",portion:e.pt==null?1:e.pt,calories:eff(e,"cal"),protein_g:eff(e,"p"),carbs_g:eff(e,"c"),fat_g:eff(e,"f"),fiber_g:eff(e,"fi")})})});
+  (r.food||[]).forEach(function(e){add({date:d,type:"food",item:e.name||"",meal:e.meal,serving_g:e.sw||"",servings:e.pt==null?1:e.pt,calories:eff(e,"cal"),protein_g:eff(e,"p"),carbs_g:eff(e,"c"),fat_g:eff(e,"f"),fiber_g:eff(e,"fi")})})});
  (S.body||[]).slice().sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(b){add({date:b.date,type:"check-in",weight_lb:b.weight,waist_in:b.waist,hips_in:b.hips,arms_in:b.arms,thighs_in:b.thighs,calves_in:b.calves,arm_left_in:b.armsL,arm_right_in:b.armsR,thigh_left_in:b.thighsL,thigh_right_in:b.thighsR,calf_left_in:b.calvesL,calf_right_in:b.calvesR})});
  Object.keys(S.lifts||{}).sort().forEach(function(d){var L=S.lifts[d];Object.keys(L).forEach(function(n){(L[n]||[]).forEach(function(x,i){if(x&&(x.w||x.r))add({date:d,type:"lift",item:n,set:i+1,lift_weight_lb:x.w,lift_reps:x.r})})})});
  return rows.map(function(r){return r.join(",")}).join("\n")}
