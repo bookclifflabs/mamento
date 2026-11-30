@@ -2137,9 +2137,12 @@ function render(){if(tab==="pf"){tab="lift";S.smode="y";S.wt="y";PFO=true;PFSF=!
  var pv=$("#pv");pv.hidden=!PROF;if(PROF)pv.innerHTML='<div class="in">'+viewDev()+'</div>';
  var g=$("#gv");g.hidden=!guide;if(guide)g.innerHTML=guideHTML();
  try{celCheck()}catch(e){}
+ try{celAll()}catch(e){}
 }
 var CELP=null,CELPREV=null;
 function celCheck(){var td=iso(new Date());if(date!==td||S.stepsOff)return;var r=day(),g=stepGoalOn(td),st=stepsTot(r);if(!(g>0))return;if(S.cel!==td){if(CELPREV!==null&&CELPREV<g&&st>=g){S.cel=td;CELP=td;save()}else if(CELPREV===null&&st>=g){S.cel=td;save()}}CELPREV=st;if(CELP===td&&tab==="lift"){var b=document.querySelector('#app [data-tg="stepsOn"]');if(b){CELP=null;celBurst(b)}}}
+var ALLP=null;
+function celAll(){var td=iso(new Date());if(date!==td||tab!=="today"){ALLP=null;return}var x=rtDay(date),all=x[1]>0&&x[0]===x[1];if(ALLP===false&&all){var el=document.querySelector('#sub svg[aria-label$="tasks done today"]');if(el)celBurst(el)}ALLP=all}
 function celBurst(el){if(hRM()||!el.animate)return;var q=el.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2,o=document.createElement("div");o.setAttribute("aria-hidden","true");o.style.cssText="position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50";document.body.appendChild(o);var cl=["var(--acc)","#e0b94f","color-mix(in srgb,var(--acc) 55%,#fff)","#6a95b5"],n=12;for(var i=0;i<n;i++){var a=i/n*Math.PI*2+(i%2?.2:0),d=q.width*(.62+(i%3)*.1),e=document.createElement("i");e.style.cssText="position:absolute;left:"+(cx-3)+"px;top:"+(cy-3)+"px;width:6px;height:6px;border-radius:"+(i%2?"50%":"1px")+";background:"+cl[i%4];o.appendChild(e);e.animate([{transform:"translate(0,0) scale(.4)",opacity:0},{transform:"translate("+Math.cos(a)*d*.7+"px,"+Math.sin(a)*d*.7+"px) scale(1)",opacity:1,offset:.3},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+14)+"px) rotate("+(i*50)+"deg) scale(.8)",opacity:0}],{duration:2300,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}buzz(25);setTimeout(function(){o.remove()},2400)}
 var HWIN=[18,50,18,50,36],HIOS=null;
 function hRM(){try{return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
@@ -2178,9 +2181,9 @@ document.addEventListener("click",function(e){
  if(t.dataset.saedit){scanEdit();return}
  if(t.dataset.saadd){var sn=$("#sanm"),nn0=$("#nn");if(nn0)nn0.value=(sn&&sn.value.trim())||nn0.value||"Scanned food";var ab=$("#addf");if(ab)ab.click();return}
  if(t.dataset.rtnk&&RTN){var kk=t.dataset.rtnk,nn=RTN;S.rtNudge=1;RTN=null;if(kk!=="keep"){if(kk==="bonus")nn.t.bonus=1;rts().forEach(function(g){if(g.id===nn.g)g.tasks.push(nn.t)});OPENS["rt_"+nn.g]=true}RTP=null;save();render();return}
- if(t.dataset.rtgo){if(t.dataset.rtgo==="pf"){var pr0=day();if(!pr0.pfBy){pr0.pfBy=wtype()==="y"?"y":"w";save()}OPENS["pfw"]=true;PFSOLO=true;render();window.scrollTo(0,0);return}STP=true;render();return}
+ if(t.dataset.rtgo){if(t.dataset.rtgo==="pf"){var pr0=day();if(t.getAttribute("aria-pressed")==="true"&&(pr0.pfdn||pr0.pfp)){pr0.pfdn=false;pr0.pfp=false;save();render();return}if(!pr0.pfBy){pr0.pfBy=wtype()==="y"?"y":"w";save()}OPENS["pfw"]=true;PFSOLO=true;render();window.scrollTo(0,0);return}STP=true;render();return}
  if(t.dataset.pfsx){PFSOLO=false;render();window.scrollTo(0,0);return}
- if(t.dataset.pfsd){var pdr=day();if(pfCh()!=="s"&&!pdr.pfp)pdr.pfp=true;PFSOLO=false;save();render();window.scrollTo(0,0);buzz(20);return}
+ if(t.dataset.pfsd){var pdr=day();if(pfCh()!=="s"&&!pdr.pfp)pdr.pfp=true;PFSOLO=false;save();render();window.scrollTo(0,0);buzz(20);animCk('[data-rtgo="pf"]');return}
  if(t.dataset.rtt){var pp=t.dataset.rtt.split("|"),tk=rtFind(pp[1]);if(!tk)return;var rd=day();if(tk.l==="stepsOn"){STP=true;render();return}var b4=rtDay(date);if(tk.l){rd[tk.l]=!rd[tk.l]}else{rd.rt=rd.rt||{};var nv=(rd.rt[tk.id]||0)+1;rd.rt[tk.id]=nv>tk.m?0:nv}save();render();animCk('[data-rtt="'+t.dataset.rtt+'"]');var a4=rtDay(date);if(a4[1]>0&&a4[0]===a4[1]&&b4[0]<b4[1])buzz(HWIN);return}
  if(t.dataset.rtplus){e.preventDefault();RTP={m:"add",g:t.dataset.rtplus,f:{k:"d",days:[0,1,2,3,4,5,6]},mm:1};render();var ni=$("#rtpn");if(ni)ni.focus();return}
  if(t.dataset.rte){var q2=t.dataset.rte.split("|");var tq=rtFind(q2[1]),f0=tq&&tq.f?JSON.parse(JSON.stringify(tq.f)):{k:"d",days:[0,1,2,3,4,5,6]};RTP={m:"edit",g:q2[0],t:q2[1],f:f0,mm:tq?tq.m:1};render();return}
