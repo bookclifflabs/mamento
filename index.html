@@ -558,7 +558,8 @@ function guideHTML(){
  return h+'<button id="gd" style="width:100%">'+(day().yoga?"Done ✓ Tap to edit":"Mark pelvic floor done")+'</button>'+(day().yoga?'<p class="hint" style="margin:6px 0 0;text-align:center">Your steps stay checked. Change what you need, then mark it done again.</p>':"")+'</div>';
 }
 function hIcon(n,sz,c){var P={fl:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',tr:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/>',st:'<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4L12 16.3 7.2 18.9l1-5.4-4-3.8 5.4-.7z"/>',sp:'<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.500l4.700-1.800zM18 15l.8 2.200L21 18l-2.200.8L18 21l-.8-2.200L15 18l2.200-.8z"/>'};return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">'+P[n]+'</svg>'}
-function hPaused(d){return (S.pauses||[]).some(function(r){return d>=r[0]&&d<=r[1]})}
+function hRest(d){if(rtDay(d)[1]>0)return false;var k=false;rts().forEach(function(g){g.tasks.forEach(function(t){if(!t.bonus&&t.sk&&t.sk.indexOf(d)>=0)k=true})});return k}
+function hPaused(d){return hRest(d)||(S.pauses||[]).some(function(r){return d>=r[0]&&d<=r[1]})}
 function hQual(ds){var x=rtDay(ds);return x[1]>0&&x[0]/x[1]>=.5}
 function hAnchor(){var t=new Date();t.setHours(12,0,0,0);var a=new Date(t),i,q;for(i=1;i<=60;i++){q=new Date(t);q.setDate(q.getDate()+i);if(hQual(iso(q)))a=new Date(q)}return a}
 function hStreaks(){var t0=hAnchor();var td=iso(t0),st=S.start||td,cur=0,lastSkip=-99,i,d,dt;
