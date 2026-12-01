@@ -592,7 +592,7 @@ function trailHTML(alld,rem0){var r=day(),tr=function(c){return c},wd=hasWalk(r)
   else st.push({n:t.n||"Task",k:"circ",p:d?1:(m>1?n/m:0),c:cl[i%3],d:d,v:d?"Done":(m>1?n+" of "+m:"To do"),a:'data-rtt="'+x.g.id+'|'+t.id+'" aria-pressed="'+d+'"',ic:icD})});
  if(!st.length)st.push(WK,PF);
  var iw=st.indexOf(WK),ip=st.indexOf(PF);
- if(iw>=0&&ip>=0){var cnt=pfs?1:2,dn2=(wd?1:0)+(pfd?1:0),mvD=pfs?wd:(wd&&pfd);st[iw]={n:"Move",k:"shoe",p:mvD?1:(pfs?(wd?1:0):dn2/2),c:CA,d:mvD,v:mvD?"Done":(dn2?dn2+" of "+cnt+" done":(lo?"5 min":"10 min")),ic:icW};st.splice(ip,1)}
+ if(iw>=0&&ip>=0){var cnt=pfs?1:2,dn2=(wd?1:0)+(pfd?1:0),mvD=pfs?wd:(wd&&pfd);st[iw]={n:"Move",k:"shoe",p:wd?1:(pfd?.5:0),c:CA,d:wd,v:mvD?"Done":(wd?"Walk done":(pfd?"Walk to go":(lo?"5 min":"10 min"))),ic:icW};st.splice(ip,1)}
  else if(iw>=0)st[iw]=Object.assign({},WK,{n:"Move"});
  var nm3=nrMeals(r),NR={n:"Nourish",k:"egg",p:Math.min(1,nm3/3),c:"#c78f1f",d:nm3>=3,v:nm3>=3?"Done":nm3+" of 3 meals"};
  var im=st.findIndex(function(x){return x.n==="Move"||x.n==="Pelvic floor"});st.splice(im>=0?im+1:0,0,NR);st=st.slice(0,3);
