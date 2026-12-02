@@ -2100,6 +2100,31 @@ var PHMS = [
   ]
 ];
 
+// Extra credit charms (optional, "just for fun"): [title, description, how, line shown in the reveal]
+// how: "t" = the mom taps the charm when it feels true, "a" = the app earns it. One list per phase (Foundation, Build, Strengthen, Maintenance).
+var PHXC = [
+  [
+    ["Stargazer","Step outside and look up at the sky","t","You looked up. The sky was there for you."],
+    ["Tide Pool","A warm bath or shower, taken slowly","t","Slow, warm water, just for you."],
+    ["First Wish","Write one wish for yourself","t","A wish is a seed. You planted one."]
+  ],
+  [
+    ["Constellation","Reach out to a friend, 3 times","t","Good company is a kind of light."],
+    ["First Light","A walk at sunrise or sunset","t","You met the day on its own terms."],
+    ["Orbit","5 minutes of dancing or music","t","You moved to your own music."]
+  ],
+  [
+    ["Meteor Shower","Try something new","t","Something new, and you tried it."],
+    ["Rising Tide","Move on 3 days in a row","a","Three days in a row. Steady, like the tide."],
+    ["Aurora","Make something, any kind","t","You made something. That is its own kind of glow."]
+  ],
+  [
+    ["Eclipse","Take an easy week","a","You rested on purpose. That is strength too."],
+    ["Harvest Moon","Share a meal with someone","t","Sharing a table feeds more than the body."],
+    ["Supermoon","One hour that is just yours","t","One whole hour that was yours."]
+  ]
+];
+
 var PC = {
   "360 breathing": "Starting position: on your back, knees bent.",
   "Pelvic tilts": "Starting position: on your back, knees bent.",
