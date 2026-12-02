@@ -375,7 +375,31 @@ var TXT = {
     "Strong habits start with simple days.",
     "Welcome today with an open heart.",
     "One kind choice can turn the day around.",
-    "Hold on to the good moments."
+    "Hold on to the good moments.",
+    "Even the moon takes its time.",
+    "You don’t have to be full to glow.",
+    "The moon doesn’t rush its phases.",
+    "Every phase counts, even the quiet ones.",
+    "A new moon is where every cycle begins.",
+    "You are allowed to wax and wane.",
+    "Soft light still lights the way.",
+    "Some nights are dim. The moon returns anyway.",
+    "You are in a new phase, and that is okay.",
+    "Be as patient with yourself as the moon is.",
+    "Rest is part of the cycle.",
+    "Not every day needs to be full.",
+    "Small light, steady light.",
+    "Growing a little, like the moon.",
+    "The moon has phases. So do you.",
+    "Slow and steady, like moonrise.",
+    "Tonight, let the day go quiet.",
+    "You are still glowing.",
+    "A phase is not a finish line.",
+    "New mother, new moon, new beginning.",
+    "Let this phase be gentle.",
+    "Your light looks different now, and it is lovely.",
+    "Trust the phase you are in.",
+    "Come back to yourself, like the tide."
   ],
   enc: [
     "That counts. Well done.",
@@ -477,7 +501,15 @@ var TXT = {
     "Keep going at your pace.",
     "You're building a habit.",
     "Be proud, then rest.",
-    "Well done, truly."
+    "Well done, truly.",
+    "You rose to it today.",
+    "Quiet light is still light.",
+    "Another bit of moonlight.",
+    "You glowed today.",
+    "Soft light, steady you.",
+    "Small light counts.",
+    "That lit up your day.",
+    "Phases pass. You keep going."
   ],
   aff: [
     "You nourished yourself today.",
@@ -541,7 +573,9 @@ var TXT = {
       "Start small, mama",
       "Take your time",
       "Let's begin gently",
-      "New day, new start"
+      "New day, new start",
+      "A fresh new moon",
+      "New moon, new start"
     ],
     "m": [
       "Nice momentum",
@@ -557,7 +591,9 @@ var TXT = {
       "Every bit counts",
       "Wonderful progress",
       "You're in your flow",
-      "Keep going, gently"
+      "Keep going, gently",
+      "Moonlight minutes are next",
+      "Waxing nicely"
     ],
     "d": [
       "All done, mama!",
@@ -573,7 +609,9 @@ var TXT = {
       "What a day!",
       "Nailed it, mama!",
       "All checked off!",
-      "Celebrate yourself!"
+      "Celebrate yourself!",
+      "Full moon day. You showed up.",
+      "Full moon, full heart"
     ]
   },
   ha: [
@@ -589,7 +627,9 @@ var TXT = {
         "Soak it in. You did what you set out to do.",
         "Let the rest of today be easy.",
         "Done for the day. Let someone take care of you, too.",
-        "Look at what you did today. That is real progress."
+        "Look at what you did today. That is real progress.",
+        "Let the evening glow softly. You earned it.",
+        "Full moon day. Rest in it."
       ]
     ],
     [
@@ -604,7 +644,9 @@ var TXT = {
         "Think of one small win to aim for tomorrow.",
         "Peek at tomorrow's list tonight so it feels familiar.",
         "Plan a short walk for tomorrow, even ten minutes.",
-        "Keep tomorrow gentle. Same plan, one step at a time."
+        "Keep tomorrow gentle. Same plan, one step at a time.",
+        "Tomorrow the moon rises again, and so do you.",
+        "Leave tomorrow a little room to glow."
       ]
     ],
     [
@@ -619,9 +661,17 @@ var TXT = {
         "A warm shower can be a reset. Take your time.",
         "Ask for help with one thing tomorrow.",
         "Notice three good things from today.",
-        "Be as kind to yourself as you are to your baby."
+        "Be as kind to yourself as you are to your baby.",
+        "Step outside for a minute and look up if the sky is clear.",
+        "Dim the lights early and let the day wind down."
       ]
     ]
+  ],
+  pl: [
+    ["A new moon is where every cycle begins.","Start small. New moons always do.","Gentle beginnings are still beginnings.","Foundation days, one quiet step at a time."],
+    ["Growing a little each week, like the moon.","Half lit and rising. Keep going.","You are building, and it shows.","Build days: steady light, steady you."],
+    ["Nearly full. Steady wins this.","Almost at the full moon. You are strong.","Strength grows in quiet light too.","Stay with it. The full moon is close."],
+    ["Full moon steady. Keep what you built.","You carry your own light now.","Maintenance is full moon, every month.","Hold your glow. Rest when you need to."]
   ],
   low: [
     "Just the basics today: water, a snack, five slow breaths.",
@@ -2014,6 +2064,12 @@ var PH = [
   }
 ];
 
+PH.push({
+  "n": "Maintenance",
+  "d": "3 sets of 8–12 on your Strengthen moves, rotating A, B and C. Hold your loads and add weight only when it feels easy. Every fourth week is an easy week: 2 sets, lighter. Stop and ease off if your belly domes or you feel pressure or leaking.",
+  "S": PH[2].S
+});
+
 var PHMS = [
   [
     ["s","Move your body","12 days of workout, yoga or pelvic floor",12],
@@ -2034,6 +2090,13 @@ var PHMS = [
     ["f","Check in with you","Note how you feel after 5 sessions",5],
     ["h","Building strength","Try a little more weight on 2 more exercises",2],
     ["n","Fuel your recovery","Protein at 3 meals, 5 days",5]
+  ],
+  [
+    ["m","Move your body","16 days of workout, yoga or pelvic floor in 4 weeks",16],
+    ["t","Keep strength steady","2 strength sessions this week",2],
+    ["f","Check in with you","Note how you feel once in 4 weeks",1],
+    ["n","Fuel your recovery","Protein at 3 meals, 5 days",5],
+    ["e","Easy week","Tap when you take a lighter week. It counts.",1]
   ]
 ];
 
