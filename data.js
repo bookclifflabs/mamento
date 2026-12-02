@@ -2102,3 +2102,15 @@ var TIPS = {
   "rf": "Swipe left to delete."
 };
 
+// Exercise photos (files in the img folder; also listed in sw.js so they work offline)
+var PIC = {
+  "thor": "img/thor.jpg",
+  "poe": "img/poe.jpg",
+  "fig4": "img/fig4.jpg",
+  "stand": "img/stand.jpg",
+  "kneel": "img/kneel.jpg",
+  "ta": "img/ta.jpg",
+  "bird": "img/bird.jpg",
+  "dead": "img/dead.jpg",
+  "bridge": "img/bridge.jpg"
+};
