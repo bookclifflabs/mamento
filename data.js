@@ -2191,7 +2191,7 @@ var TIPS = {
   "tg": "Tap a goal to see numbers",
   "hist": "Your check-ins\nSwipe right to edit.\nSwipe left to delete.",
   "stp": "Enter your steps\nType your total for today.\nTap outside the box to save.\nType 0 to reset.",
-  "bf": "Calories are set from your age, height, weight and weekly goal. Breastfeeding adds about 330 calories a day and raises your minimum to 1,500, because eating too little can cut your energy and milk supply. Protein is set for you, and you can adjust carbs and fat.",
+  "bf": "Calories are set from your age, height, weight and weekly goal. Breastfeeding adds about 330 calories a day (400 once your baby is 6 months or older) and raises your minimum to 1,500, because eating too little can cut your energy and milk supply. Protein is set for you, and you can adjust carbs and fat.",
   "sd": "Phases, step goals and the goal graph count from your start date.",
   "walk": "Logging a walk\nTap a time or a shortcut to log a walk. Times count about 100 steps a minute.\nHold any button to change its minutes and steps. Hold a shortcut to delete it.\nTap + Custom to enter your own minutes and steps. Check “Save as shortcut” to keep it as a button.\nIn Today’s walks, swipe a walk left to delete it. Tap ⋯ to edit it.\nTap the ring to type in the total steps from your phone.",
   "sets": "Stop any move that makes your belly cone or dome. Faded numbers are what you lifted last time.",
