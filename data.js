@@ -2125,6 +2125,19 @@ var PHXC = [
   ]
 ];
 
+// Moon year charms (Maintenance, yearly, optional): [title, description, how, line shown in the reveal]
+// how: "a" = the app earns it, "t" = the mom taps it (the date-window ones only open near their dates).
+var PHYR = [
+  ["Twelve Moons","12 full moon months","a","Twelve moons. A whole year of showing up."],
+  ["Around the Sun","One year with Mamento","a","One trip around the sun. Look how far you have come."],
+  ["Blue Moon","Two full moon months in a row","a","Rare and lovely. Two full moons in a row."],
+  ["Solstice Glow","Move or step outside near Jun 21 or Dec 21","t","The longest day or the longest night, and you met it."],
+  ["Equinox Balance","Move or step outside near Mar 20 or Sep 22","t","Day and night in balance, like you."],
+  ["Meteor Watch","Look up during the Perseids (Aug 8 to 16) or Geminids (Dec 10 to 16)","t","You looked up and made a wish."],
+  ["Comet Return","Come back after a break. No catch-up.","a","Welcome back. Comets always return."],
+  ["Light-Year","150 move days in 12 months","a","A light-year of showing up. Well done, mama."]
+];
+
 var PC = {
   "360 breathing": "Starting position: on your back, knees bent.",
   "Pelvic tilts": "Starting position: on your back, knees bent.",
