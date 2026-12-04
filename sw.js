@@ -1,5 +1,5 @@
 // Mamento offline cache. Bump VERSION when you publish a new index.html so phones refresh.
-const VERSION = "mamento-v190";
+const VERSION = "mamento-v191";
 const SHELL = ["./", "index.html", "data.js", "img/thor.jpg", "img/poe.jpg", "img/fig4.jpg", "img/stand.jpg", "img/kneel.jpg", "img/ta.jpg", "img/bird.jpg", "img/dead.jpg", "img/bridge.jpg", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

@@ -2076,26 +2076,26 @@ var PHMS = [
     ["f","Check in with you","Note how you feel after 3 sessions",3],
     ["c","Core comfort","Your core feels steady on a cough or lift",1],
     ["w","Everyday movement","A walk on 5 days this week",5],
-    ["n","Fuel your recovery","Protein at 3 meals, 5 days",5]
+    ["n","Fuel your recovery","Reach your protein goal, 5 days",5]
   ],
   [
     ["s","Move your body","18 days of workout, yoga or pelvic floor",18],
     ["f","Check in with you","Note how you feel after 5 sessions",5],
     ["h","Building strength","Try a little more weight on 2 exercises",2],
     ["c","Core comfort under effort","Your core feels steady on your heaviest set",1],
-    ["n","Fuel your recovery","Protein at 3 meals, 5 days",5]
+    ["n","Fuel your recovery","Reach your protein goal, 5 days",5]
   ],
   [
     ["s","Move your body","24 days of workout, yoga or pelvic floor",24],
     ["f","Check in with you","Note how you feel after 5 sessions",5],
     ["h","Building strength","Try a little more weight on 2 more exercises",2],
-    ["n","Fuel your recovery","Protein at 3 meals, 5 days",5]
+    ["n","Fuel your recovery","Reach your protein goal, 5 days",5]
   ],
   [
     ["m","Move your body","16 days of workout, yoga or pelvic floor in 4 weeks",16],
     ["t","Keep strength steady","2 strength sessions this week",2],
     ["f","Check in with you","Note how you feel once in 4 weeks",1],
-    ["n","Fuel your recovery","Protein at 3 meals, 5 days",5],
+    ["n","Fuel your recovery","Reach your protein goal, 5 days",5],
     ["e","Easy week","Tap when you take a lighter week. It counts.",1]
   ]
 ];
