@@ -2255,6 +2255,6 @@ var CHN = {
   "3y3": ["Move or step outside near Jun 21 or Dec 21. Tap the charm when you have done it.","She taps it; opens within 3 days of Jun 21 or Dec 21, otherwise \"Opens near its date\""],
   "3y4": ["Move or step outside near Mar 20 or Sep 22. Tap the charm when you have done it.","She taps it; opens within 3 days of Mar 20 or Sep 22"],
   "3y5": ["Look up during the Perseids (Aug 8 to 16) or Geminids (Dec 10 to 16). Tap the charm when you have done it.","She taps it; opens only Aug 8 to 16 or Dec 10 to 16"],
-  "3y6": ["Come back after a break. No catch-up.. This one earns itself.","App earns it when she is active again after 14 or more days with nothing logged"],
+  "3y6": ["Come back after a break. No catch-up. This one earns itself.","App earns it when she is active again after 14 or more days with nothing logged"],
   "3y7": ["150 move days in 12 months. This one earns itself.","App earns it at 150 of the last 365 days with a workout, yoga, pelvic floor or walk"]
 };
